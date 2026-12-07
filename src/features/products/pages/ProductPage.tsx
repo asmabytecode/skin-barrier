@@ -7,7 +7,17 @@ import { compositionText, ingredientName, markReaction, needsComposition } from 
 import { detachProduct } from '@/logic/routine';
 import { useAppStore, useAppStoreApi } from '@/store';
 import type { DeclaredConcentration, ParsedIngredient, Product } from '@/types';
-import { Header, Button, Card as Block, Chip, Modal, StatusStamp, Tag } from '@/ui';
+import {
+  Header,
+  Button,
+  Card as Block,
+  Chip,
+  Modal,
+  StatusStamp,
+  Tag,
+  Icon,
+  IngredientSheet,
+} from '@/ui';
 import { AddToRoutine } from '../components/AddToRoutine';
 import { ProductPhoto } from '../components/ProductPhoto';
 import { CompositionBuilder } from '../components/CompositionBuilder';
@@ -28,6 +38,14 @@ export function ProductPage() {
   return <Card product={product} />;
 }
 
+// A label often writes names in capitals; short codes (PEG-7, EDTA) stay as they are.
+const readable = (raw: string) =>
+  raw === raw.toUpperCase()
+    ? raw.replace(/[^\s/()-]{4,}/g, (word) =>
+        word === 'EDTA' ? word : word.charAt(0) + word.slice(1).toLowerCase(),
+      )
+    : raw;
+
 const dateOf = (iso: string) => new Date(iso).toLocaleDateString('uk-UA');
 
 // The card of a product: what is known about it (and what is not), the reaction button, and
@@ -44,6 +62,7 @@ function Card({ product }: { product: Product }) {
   const [draft, setDraft] = useState<ParsedIngredient[]>([]);
   const [declared, setDeclared] = useState<DeclaredConcentration[]>([]);
   const [adding, setAdding] = useState(false);
+  const [opened, setOpened] = useState<{ id: string | null; title: string } | null>(null);
   const scans = useAppStore((state) => state.scans);
   const inRoutine = useAppStore((state) =>
     state.routine.some((entry) => entry.steps.some((step) => step.productId === product.id)),
@@ -163,21 +182,18 @@ function Card({ product }: { product: Product }) {
           <>
             <ol className={styles.composition}>
               {product.ingredients.map((item) => {
-                const info = bundle.ingredients.find((entry) => entry.id === item.ingredientId);
-                const title = item.ingredientId ? name(item.ingredientId) : item.raw;
-                const texts = [info?.plainWhat, info?.purpose, info?.plainCaution].filter(Boolean);
+                const title = item.ingredientId ? name(item.ingredientId) : readable(item.raw);
+                // every row looks the same: it opens the explanation, a mark sits under it
                 return (
                   <li key={item.position}>
-                    {texts.length > 0 ? (
-                      <details>
-                        <summary>{title}</summary>
-                        {texts.map((text) => (
-                          <p key={text}>{text}</p>
-                        ))}
-                      </details>
-                    ) : (
+                    <button
+                      type="button"
+                      className={styles.component}
+                      onClick={() => setOpened({ id: item.ingredientId, title })}
+                    >
                       <span>{title}</span>
-                    )}
+                      <Icon name="next" size={20} />
+                    </button>
                     {item.matchType === 'unknown' ? <Tag>{t('scan.how.unknown')}</Tag> : null}
                     {item.matchType === 'fuzzy' && !item.confirmed ? (
                       <Tag>{t('scan.how.fuzzy')}</Tag>
@@ -244,6 +260,31 @@ function Card({ product }: { product: Product }) {
           product={product}
           risky={lastScan?.status === 'personal_warnings'}
           onClose={() => setAdding(false)}
+        />
+      ) : null}
+
+      {opened ? (
+        <IngredientSheet
+          ingredient={bundle.ingredients.find((entry) => entry.id === opened.id) ?? null}
+          fallbackName={opened.title}
+          matchLabel={null}
+          // "for you" is said only when the product was checked for this profile
+          personal={
+            lastScan
+              ? lastScan.warnings.some(
+                  (warning) =>
+                    [
+                      'personal_restriction',
+                      'doctor_note',
+                      'ingredient_caution',
+                      'preference_mismatch',
+                    ].includes(warning.kind) &&
+                    opened.id !== null &&
+                    warning.ingredientIds.includes(opened.id),
+                )
+              : null
+          }
+          onClose={() => setOpened(null)}
         />
       ) : null}
 
