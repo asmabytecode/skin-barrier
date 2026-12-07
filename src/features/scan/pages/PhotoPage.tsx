@@ -4,11 +4,13 @@ import { t, type MessageKey } from '@/i18n';
 import { resizeImage } from '@/lib/image';
 import { useServices } from '@/lib/services';
 import { useAppStore, useAppStoreApi } from '@/store';
-import { Button, Header, Icon, StateView } from '@/ui';
+import { Button, Header, StateView } from '@/ui';
 import { ConsentDialog } from '../components/ConsentDialog';
+import { useCamera } from '../hooks/useCamera';
 import styles from '../styles/scan.module.css';
 
-type Photo = { blob: Blob; url: string };
+/** blob: the small copy that is shown and may be kept; source: the full picture that is read. */
+type Photo = { blob: Blob; source: Blob; url: string };
 type Status = 'idle' | 'preparing' | 'reading';
 
 const TIPS: readonly MessageKey[] = ['scan.tipClose', 'scan.tipLight', 'scan.tipOnlyList'];
@@ -27,6 +29,8 @@ export function PhotoPage() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<MessageKey | null>(null);
   const [asking, setAsking] = useState(false);
+  const camera = useCamera(features.photoScan && photo === null && !asking);
+  const live = camera.state !== 'off' && photo === null;
 
   // the address of the shown picture is freed when it changes or the screen goes away
   const previewUrl = photo?.url ?? null;
@@ -61,10 +65,7 @@ export function PhotoPage() {
     );
   }
 
-  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+  const take = async (file: Blob) => {
     setError(null);
     setStatus('preparing');
     const resized = await resizeImage(file, imageDeps);
@@ -73,14 +74,25 @@ export function PhotoPage() {
       setError(`scan.photoError.${resized.error.code}`);
       return;
     }
-    setPhoto({ blob: resized.value, url: URL.createObjectURL(resized.value) });
+    setPhoto({ blob: resized.value, source: file, url: URL.createObjectURL(resized.value) });
+  };
+
+  const pick = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (file) void take(file);
+  };
+
+  const shoot = async () => {
+    const shot = await camera.capture();
+    if (shot) await take(shot);
   };
 
   const read = async () => {
     if (!photo) return;
     setError(null);
     setStatus('reading');
-    const result = await labelReader.analyze(photo.blob);
+    const result = await labelReader.analyze(labelReader.onDevice ? photo.source : photo.blob);
     setStatus('idle');
     if (!result.ok) {
       setError(`scan.photoError.${result.error.code}`);
@@ -101,7 +113,7 @@ export function PhotoPage() {
   };
 
   const recognize = () => {
-    if (!consent.granted) {
+    if (!consent.granted && !labelReader.onDevice) {
       setAsking(true);
       return;
     }
@@ -123,26 +135,54 @@ export function PhotoPage() {
 
   const busy = status !== 'idle';
 
+  // the hidden file field stays inside its label: a tap anywhere else must not open the gallery
+  const gallery = (look: string | undefined) => (
+    <label className={`${look} ${styles.fileLabel}`}>
+      {t('scan.photoFromGallery')}
+      <input
+        className={styles.fileInput}
+        type="file"
+        accept="image/*"
+        aria-label={t('scan.photoGallery')}
+        disabled={busy}
+        onChange={pick}
+      />
+    </label>
+  );
+
   if (asking) return <ConsentDialog onAgree={agree} onDecline={decline} />;
 
   return (
     <section className={styles.page}>
       {header}
-      <div className={styles.viewfinder}>
-        <span className={`${styles.corner} ${styles.tl}`} aria-hidden="true" />
-        <span className={`${styles.corner} ${styles.tr}`} aria-hidden="true" />
-        <span className={`${styles.corner} ${styles.bl}`} aria-hidden="true" />
-        <span className={`${styles.corner} ${styles.br}`} aria-hidden="true" />
+      <div className={photo ? `${styles.viewfinder} ${styles.still}` : styles.viewfinder}>
         {photo ? (
           <img className={styles.shot} src={photo.url} alt={t('scan.photoPreviewAlt')} />
         ) : (
-          <ul className={styles.tips} aria-label={t('scan.photoTipsTitle')}>
-            {TIPS.map((tip) => (
-              <li key={tip}>{t(tip)}</li>
-            ))}
-          </ul>
+          <>
+            {live ? (
+              <video
+                ref={camera.video}
+                className={styles.video}
+                aria-label={t('scan.photoCamera')}
+                autoPlay
+                playsInline
+                muted
+              />
+            ) : (
+              <ul className={styles.tips} aria-label={t('scan.photoTipsTitle')}>
+                {TIPS.map((tip) => (
+                  <li key={tip}>{t(tip)}</li>
+                ))}
+              </ul>
+            )}
+            <span className={`${styles.corner} ${styles.tl}`} aria-hidden="true" />
+            <span className={`${styles.corner} ${styles.tr}`} aria-hidden="true" />
+            <span className={`${styles.corner} ${styles.bl}`} aria-hidden="true" />
+            <span className={`${styles.corner} ${styles.br}`} aria-hidden="true" />
+            <span className={`caps ${styles.aim}`}>{t('scan.photoAim')}</span>
+          </>
         )}
-        <span className={`caps ${styles.aim}`}>{t('scan.photoAim')}</span>
       </div>
 
       {status === 'preparing' ? (
@@ -170,40 +210,57 @@ export function PhotoPage() {
         />
       ) : null}
 
-      <div className={styles.shutterRow}>
-        <button type="button" className={styles.textLink} onClick={() => navigate('/scan/paste')}>
-          {t('scan.photoText')}
-        </button>
-        {/* the real file fields are hidden; the labels are the buttons (touch targets) */}
-        <label className={styles.shutter}>
-          <span className="visually-hidden">{t('scan.photoCamera')}</span>
-          <input
-            className={styles.fileInput}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            disabled={busy}
-            onChange={(event) => void pick(event)}
-          />
-        </label>
-        <label className={styles.gallery}>
-          <Icon name="down" />
-          <span className="visually-hidden">{t('scan.photoGallery')}</span>
-          <input
-            className={styles.fileInput}
-            type="file"
-            accept="image/*"
-            disabled={busy}
-            onChange={(event) => void pick(event)}
-          />
-        </label>
-      </div>
-
       {photo ? (
-        <Button fullWidth disabled={busy} onClick={recognize}>
-          {error ? t('scan.photoRetry') : t('scan.photoRecognize')}
-        </Button>
-      ) : null}
+        <>
+          <Button fullWidth disabled={busy} onClick={recognize}>
+            {error ? t('scan.photoRetry') : t('scan.photoRecognize')}
+          </Button>
+          <div className={styles.pair}>
+            <button
+              type="button"
+              className={styles.choice}
+              disabled={busy}
+              onClick={() => {
+                setError(null);
+                setPhoto(null);
+              }}
+            >
+              {t('scan.photoAgain')}
+            </button>
+            {gallery(styles.choice)}
+          </div>
+        </>
+      ) : (
+        <div className={styles.shutterRow}>
+          <button type="button" className={styles.textLink} onClick={() => navigate('/scan/paste')}>
+            {t('scan.photoText')}
+          </button>
+          {/* with the live camera the shutter takes the frame; without it the phone's camera opens */}
+          {live ? (
+            <button
+              type="button"
+              className={styles.shutter}
+              disabled={busy || camera.state !== 'live'}
+              onClick={() => void shoot()}
+            >
+              <span className="visually-hidden">{t('scan.photoShoot')}</span>
+            </button>
+          ) : (
+            <label className={styles.shutter}>
+              <span className="visually-hidden">{t('scan.photoCamera')}</span>
+              <input
+                className={styles.fileInput}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                disabled={busy}
+                onChange={pick}
+              />
+            </label>
+          )}
+          {gallery(styles.textLink)}
+        </div>
+      )}
     </section>
   );
 }
