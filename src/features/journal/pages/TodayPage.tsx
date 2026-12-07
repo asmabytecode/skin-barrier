@@ -37,6 +37,7 @@ export function TodayPage() {
   const [slot, setSlot] = useState<Slot>('am');
   const [openStepId, setOpenStepId] = useState<string | null>(null);
   const [skinOpen, setSkinOpen] = useState(false);
+  const [confirmed, setConfirmed] = useState<string | null>(null);
   const { today, routines, logs } = diary;
 
   const week: WeekDay[] = lastDays(today, 7).map((date) => {
@@ -84,11 +85,17 @@ export function TodayPage() {
   const entry = diary.entryOf(today);
   const openStep = routine?.steps.find((step) => step.id === openStepId) ?? null;
   const seeDoctor = diary.analysis.mode === 'see_doctor' || diary.analysis.mode === 'emergency';
-  const showSkin = slot === 'pm' || skinOpen || entry !== null;
+  const showSkin = skinOpen;
+
+  // one "save" for the steps and the skin card: it confirms what is already written down,
+  // and "saved" lasts until something changes
+  const marked = entry !== null || diary.logs.some((log) => log.date === today);
+  const snapshot = JSON.stringify([entry, diary.logs.filter((log) => log.date === today)]);
+  const saved = marked && confirmed === snapshot;
 
   const statusText =
     progress.done === 0
-      ? t('diary.nothingYet', { total: progress.total })
+      ? t('diary.nothingYet')
       : progress.done >= progress.total
         ? t('diary.allDone', progress)
         : t('diary.savedAuto', progress);
@@ -160,13 +167,26 @@ export function TodayPage() {
           entry={entry}
           visibility={diary.visibility}
           onChange={(patch) => diary.saveEntry(today, patch)}
+          onCollapse={() => setSkinOpen(false)}
         />
       ) : (
         <button type="button" className={styles.later} onClick={() => setSkinOpen(true)}>
           <span className={styles.laterTitle}>{t('diary.skinTitle')}</span>
-          <span className={styles.laterText}>{t('diary.skinLater')}</span>
+          <span className={styles.laterText}>
+            {slot === 'am' ? t('diary.skinLater') : t('diary.skinTap')}
+          </span>
         </button>
       )}
+
+      <Button
+        fullWidth
+        variant={saved ? 'secondary' : 'primary'}
+        {...(saved ? { icon: 'check' as const } : {})}
+        disabled={!marked}
+        onClick={() => setConfirmed(snapshot)}
+      >
+        {saved ? t('diary.skinSaved') : t('diary.skinSave')}
+      </Button>
 
       <Button variant="text" onClick={() => navigate('/care/products')}>
         {t('diary.myProducts')}
@@ -180,6 +200,8 @@ export function TodayPage() {
           analysis={diary.analysis}
           bundle={diary.bundle}
           products={diary.products}
+          onProduct={(productId) => diary.setProduct(slot, openStep.id, productId)}
+          risky={diary.riskyProductIds}
           onFrequency={(frequency) => diary.setFrequency(slot, openStep.id, frequency)}
           onClose={() => setOpenStepId(null)}
         />

@@ -57,14 +57,16 @@ describe('«Сьогодні»', () => {
     expect(screen.getByRole('checkbox', { name: t('category.sunscreen') })).not.toBeChecked();
   });
 
-  it('saves a mark at once, without a save button, and takes it back on a second tap', async () => {
+  it('saves a mark at once, without pressing save, and takes it back on a second tap', async () => {
     const { store } = openToday();
     const box = await screen.findByRole('checkbox', { name: t('category.cleanser') });
     fireEvent.click(box);
     expect(store.getState().routineLog).toEqual([
       { date: TODAY, slot: 'am', doneStepIds: ['am-1'] },
     ]);
-    expect(screen.queryByRole('button', { name: /зберегти/i })).toBeNull();
+    // the button only confirms what is already written down
+    fireEvent.click(screen.getByRole('button', { name: t('diary.skinSave') }));
+    expect(screen.getByRole('button', { name: t('diary.skinSaved') })).toBeInTheDocument();
     fireEvent.click(box);
     expect(store.getState().routineLog[0]?.doneStepIds).toEqual([]);
   });
@@ -73,8 +75,12 @@ describe('«Сьогодні»', () => {
     openToday();
     fireEvent.click((await screen.findAllByRole('radio', { name: t('diary.evening') }))[0]!);
     expect(screen.queryByRole('checkbox', { name: t('category.sunscreen') })).toBeNull();
-    // in the evening the skin card is open
+    // the skin card is closed until asked for, and folds back
+    expect(screen.queryByRole('heading', { name: t('diary.skinTitle') })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t('diary.skinTap')) }));
     expect(screen.getByRole('heading', { name: t('diary.skinTitle') })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('diary.skinCollapse') }));
+    expect(screen.queryByRole('heading', { name: t('diary.skinTitle') })).toBeNull();
   });
 
   it('opens the step sheet with the frequency and the way to the scanner', async () => {

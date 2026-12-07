@@ -26,6 +26,8 @@ const AVOID_CHIP_KEYS: Partial<Record<string, MessageKey>> = {
   comedogenic_oils: 'profile.avoidChip.comedogenic_oils',
 };
 
+export type ChipGroup = { title: string; labels: string[] };
+
 export type ProfileSummary = {
   typeName: string;
   conditions: { id: string; label: string }[];
@@ -33,6 +35,9 @@ export type ProfileSummary = {
   restrictions: string[];
   lookFor: string[];
   avoid: string[];
+  /** The same chips split by what the components do, each one shown once. */
+  lookForGroups: ChipGroup[];
+  avoidGroups: ChipGroup[];
   priorityKey: MessageKey;
 };
 
@@ -56,15 +61,46 @@ export function summarizeProfile(
     return key ? [t(key)] : [];
   });
   const recommendations = recommendationsFor(analysis.textBlocks, bundle.recommendations);
+  const lookFor = lookForChips(
+    recommendations,
+    analysis.restrictions.reactions,
+    analysis.minorMode,
+  );
+  const avoid = avoidChips(restrictions, recommendations);
+  // split by what the components do (content); a label without a category goes to "other"
+  const group = (labels: string[], list: 'look_for' | 'avoid'): ChipGroup[] => {
+    const left = new Set(labels);
+    const groups = bundle.chipCategories
+      .filter((category) => category.list === list)
+      .flatMap((category) => {
+        const own = labels.filter((label) => left.has(label) && category.labels.includes(label));
+        own.forEach((label) => left.delete(label));
+        return own.length > 0 ? [{ title: category.title, labels: own }] : [];
+      });
+    return left.size > 0
+      ? [...groups, { title: t('profile.otherGroup'), labels: [...left] }]
+      : groups;
+  };
   return {
+    lookForGroups: group(lookFor, 'look_for'),
+    avoidGroups: [
+      // the person's own limits come first, whatever kind they are
+      ...(restrictions.length > 0
+        ? [{ title: t('profile.ownLimits'), labels: avoid.filter((l) => restrictions.includes(l)) }]
+        : []),
+      ...group(
+        avoid.filter((label) => !restrictions.includes(label)),
+        'avoid',
+      ),
+    ],
     typeName: typeLabel(bundle, profile.baseType),
     conditions: shownConditions(profile.conditions).map((id) => ({
       id,
       label: conditionName(bundle, id) ?? t('common.contentPending'),
     })),
     restrictions,
-    lookFor: lookForChips(recommendations, analysis.restrictions.reactions, analysis.minorMode),
-    avoid: avoidChips(restrictions, recommendations),
+    lookFor,
+    avoid,
     priorityKey: PRIORITY_KEYS[analysis.mode],
   };
 }
