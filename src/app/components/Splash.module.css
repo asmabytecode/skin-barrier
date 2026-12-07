@@ -15,59 +15,57 @@
   padding-bottom: 40px; /* Figma: the logo sits a little above the centre */
 }
 
-/* The logo comes out of a soft blur, rising a little. */
+/* The icon and the wordmark share one place: the first turns into the second. */
 .logo {
-  position: relative;
-  animation: logo-in 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0 var(--space-page);
 }
 
-/* The scan bar runs inside the brackets of [READ] (x 168-369, y 22-100 of the 383 x 123 logo):
-   it sweeps down and up over the word and fades out. */
-.scanBar {
-  position: absolute;
-  left: calc(172 / 383 * 100%);
-  width: calc(193 / 383 * 100%);
-  height: calc(5 / 123 * 100%);
-  border-radius: var(--radius-xs);
-  background: var(--color-ink);
-  animation: scan 3s ease-in-out 1.2s both;
+.icon,
+.word {
+  grid-area: 1 / 1;
 }
 
-@keyframes scan {
-  0% {
-    top: calc(24 / 123 * 100%);
-    opacity: 0;
-  }
-
-  15% {
-    opacity: 1;
-  }
-
-  45% {
-    top: calc(94 / 123 * 100%);
-  }
-
-  85% {
-    top: calc(24 / 123 * 100%);
-    opacity: 1;
-  }
-
-  100% {
-    top: calc(24 / 123 * 100%);
-    opacity: 0;
-  }
+.icon {
+  animation:
+    icon-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both,
+    icon-out 0.6s ease-in 1.7s forwards;
 }
 
-@keyframes logo-in {
+.word {
+  animation: word-open 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 2s both;
+}
+
+@keyframes icon-in {
   from {
     opacity: 0;
     filter: blur(10px);
-    transform: translateY(14px) scale(0.94);
+    transform: translateY(14px) scale(0.9);
+  }
+}
+
+@keyframes icon-out {
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.55);
+  }
+}
+
+@keyframes word-open {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    clip-path: inset(0 50%);
+    transform: scale(0.85);
   }
 
   to {
     opacity: 1;
     filter: blur(0);
+    clip-path: inset(0 0);
     transform: none;
   }
 }
