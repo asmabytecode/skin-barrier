@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useBack } from '@/lib/useBack';
 import { APP_VERSION, CONTENT_UPDATED_AT } from '@/content';
 import { t } from '@/i18n';
 import { useServices } from '@/lib/services';
@@ -10,12 +11,21 @@ export function AboutPage() {
   const { content } = useServices();
   const summary = useMemo(() => summarizeContent(content.bundle), [content.bundle]);
 
+  const goBack = useBack('/profile/settings');
+
   return (
     <section className={styles.page}>
-      <Link to="/profile" className={styles.back}>
+      <Link
+        to="/profile/settings"
+        className={styles.back}
+        onClick={(event) => {
+          event.preventDefault();
+          goBack();
+        }}
+      >
         {t('about.back')}
       </Link>
-      <h1>{t('about.title')}</h1>
+      <h1 className="display-l">{t('about.title')}</h1>
 
       <section className={styles.section}>
         <h2>{t('about.whatTitle')}</h2>
