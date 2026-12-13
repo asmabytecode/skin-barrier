@@ -32,7 +32,6 @@ describe('persistence round trip', () => {
       state: Record<string, unknown>;
     };
     expect(saved.version).toBe(3);
-    // actions and the session status are never saved
     expect(saved.state).not.toHaveProperty('actions');
     expect(saved.state).not.toHaveProperty('persistence');
 
@@ -296,7 +295,6 @@ describe('corrupted saved data', () => {
 
     expect(store.getState().persistence).toEqual({ kind: 'corrupt', rawCopy: raw });
 
-    // The user (or the app) changes something: the saved data must stay as it was.
     store.getState().actions.onboarding.complete();
     store.getState().actions.products.set([]);
     expect(adapter.getItem(STORAGE_KEY)).toEqual({ ok: true, value: raw });

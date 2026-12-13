@@ -3,15 +3,11 @@ import styles from './Icon.module.css';
 
 type Props = {
   name: IconName;
-  /** Accessible name. Without it the icon is decorative and hidden from screen readers,
-   *  which is right when a text label sits next to it. */
   label?: string;
-  /** Edge length in px; the default is the 24 px grid of the design. */
   size?: number;
   className?: string;
 };
 
-// A line icon of the design system: stroke 2.2 in the color of the surrounding text.
 export function Icon({ name, label, size = 24, className }: Props) {
   return (
     <svg

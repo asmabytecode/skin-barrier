@@ -25,7 +25,6 @@ const byId = (id: string) => {
   return found;
 };
 
-// Every option id must be a value of the vocabulary enum the profile stores (stage 4).
 const vocabulary: Record<string, ZodType[]> = {
   [QUESTION_IDS.goals]: [goalSchema],
   [QUESTION_IDS.reactions]: [reactionGroupSchema],
@@ -35,7 +34,6 @@ const vocabulary: Record<string, ZodType[]> = {
   [QUESTION_IDS.cycleEffects]: [cycleEffectSchema],
   [QUESTION_IDS.productsCount]: [productsCountSchema],
   [QUESTION_IDS.careTime]: [careTimeSchema],
-  // "none" is the exclusive answer "nothing of this"; "declined" is a skipped age
   [QUESTION_IDS.safetyFlags]: [safetyFlagSchema, z.literal('none')],
   [QUESTION_IDS.ageBand]: [ageBandSchema, z.literal('declined')],
 };
@@ -137,7 +135,6 @@ describe('questionnaire.json', () => {
       questionId: QUESTION_IDS.cycle,
       anyOf: ['pre_menstrual', 'during_menstrual', 'other_phase'],
     });
-    // the author's decision (2026-11-26): the cycle questions are not shown for "male"
     expect(byId(QUESTION_IDS.cycle).showIf).toEqual({
       questionId: QUESTION_IDS.sex,
       noneOf: ['male'],
@@ -146,7 +143,6 @@ describe('questionnaire.json', () => {
       QUESTION_IDS.cycle,
       QUESTION_IDS.cycleEffects,
     ]);
-    // the anti-age goal is hidden by the age answer, in the JSON too
     expect(byId(QUESTION_IDS.goals).options.find((o) => o.id === 'anti_aging')?.showIf).toEqual({
       questionId: QUESTION_IDS.ageBand,
       noneOf: ['under_18'],

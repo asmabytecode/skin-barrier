@@ -11,8 +11,6 @@ import { Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-// Heavy features are loaded on demand (separate chunks): scan.
-// The journal and the settings load on demand too.
 const ScanPage = lazy(() => import('@/features/scan').then((m) => ({ default: m.ScanPage })));
 const PastePage = lazy(() => import('@/features/scan').then((m) => ({ default: m.PastePage })));
 const PhotoPage = lazy(() => import('@/features/scan').then((m) => ({ default: m.PhotoPage })));
@@ -51,20 +49,16 @@ const PrivacyPage = lazy(() =>
 const DisclaimerPage = lazy(() =>
   import('@/features/about').then((m) => ({ default: m.DisclaimerPage })),
 );
-// The test has its own full-screen layout (no bottom navigation) and loads on demand.
 const TestPage = lazy(() => import('@/features/test').then((m) => ({ default: m.TestPage })));
 
 function Loading() {
   return <LoadingState label={t('common.loading')} />;
 }
 
-// Developer screens exist only in the dev build. In production `import.meta.env.DEV` is
-// replaced with `false`, so the route and the whole dev feature are dropped from the bundle.
 const DevStatePage = import.meta.env.DEV
   ? lazy(() => import('@/features/dev').then((m) => ({ default: m.DevStatePage })))
   : null;
 
-// The design review page is a developer screen too.
 const DesignPage = import.meta.env.DEV
   ? lazy(() => import('@/features/design').then((m) => ({ default: m.DesignPage })))
   : null;

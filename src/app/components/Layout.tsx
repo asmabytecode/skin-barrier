@@ -8,14 +8,12 @@ import styles from './Layout.module.css';
 type Section = 'diary' | 'scan' | 'profile';
 type Tab = { to: string; labelKey: MessageKey; icon: IconName; section: Section };
 
-// Three tabs (Figma "Таб-бар"): the active tab is filled with ink.
 const tabs: readonly Tab[] = [
   { to: '/', labelKey: 'nav.home', icon: 'diary', section: 'diary' },
   { to: '/scan', labelKey: 'nav.scan', icon: 'scan', section: 'scan' },
   { to: '/profile', labelKey: 'nav.profile', icon: 'profile', section: 'profile' },
 ];
 
-/** Which tab a path belongs to: the diary owns the routine, the calendar and the day screens. */
 export function sectionOf(pathname: string): Section {
   if (pathname.startsWith('/scan')) return 'scan';
   if (pathname.startsWith('/profile')) return 'profile';

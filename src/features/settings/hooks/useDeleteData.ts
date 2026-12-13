@@ -8,10 +8,6 @@ import { deleteCategory, photoIdsToKeep, type DataCategory } from '../utils/data
 
 export type PendingDelete = DataCategory | 'all' | null;
 
-/**
- * Deleting one kind of data or everything, with the question first. Shared by «Налаштування»
- * and «Мої дані». Every deletion asks first and cannot be undone.
- */
 export function useDeleteData() {
   const { clock, photos, storage } = useServices();
   const store = useAppStoreApi();
@@ -28,12 +24,9 @@ export function useDeleteData() {
   const confirm = () => {
     if (pending === null) return;
     const { actions } = store.getState();
-    // which photos stay is worked out from the state as it is now: afterwards nothing tells which
-    // ones belonged to the deleted part
     const keep = photoIdsToKeep(pickPersisted(store.getState()), pending);
     if (pending === 'all') {
       removeAccount(storage);
-      // The welcome screens stay "seen": the app opens empty, and a copy can be restored.
       actions.replaceAll({ ...createInitialData(), onboarding: { completed: true } });
     } else {
       const nowIso = new Date(clock.now()).toISOString();
@@ -43,12 +36,10 @@ export function useDeleteData() {
     setPending(null);
     setDone(true);
     setPhotoError(false);
-    // After "delete everything" the app starts from the welcome screen.
     const startOver = () => {
       if (everything) navigate('/onboarding', { replace: true });
     };
     if (keep === null) return startOver();
-    // a photo that cannot be deleted is not hidden: the screen says so
     void (everything ? photos.clear() : photos.retainOnly(keep)).then((cleaned) => {
       if (cleaned.ok) startOver();
       else setPhotoError(true);

@@ -4,8 +4,6 @@ import type { RequestLogEvent } from '../logger.js';
 import { createMemoryRateLimiter } from '../rateLimit.js';
 import type { VisionInput, VisionProvider } from '../visionProvider.js';
 
-// Helpers shared by the tests of the server function. Nothing here calls a real service.
-
 export const ORIGIN = 'https://app.example';
 
 export const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0]);
@@ -67,7 +65,6 @@ export type Rig = {
   clock: { now: number };
 };
 
-/** The handler with a fake AI. `answer` is what the model "says", or a function that throws. */
 export function makeRig(
   answer: string | (() => string | Promise<string>) = JSON.stringify(goodReading),
   overrides: Partial<HandlerDeps> & { env?: Partial<ServerEnv> } = {},

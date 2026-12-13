@@ -1,13 +1,8 @@
 import type { ObservationSeverity } from '@/types';
 
-// One neutral shape for each degree, so the degree never rests on colour alone. The icon is
-// decoration: the degree is always written next to it.
 const SHAPES: Record<ObservationSeverity, string> = {
-  // diamond
   important: 'M12 3 21 12 12 21 3 12Z',
-  // triangle
   attention: 'M12 4 21 20H3Z',
-  // circle
   info: 'M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16Z',
 };
 

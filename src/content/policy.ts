@@ -1,7 +1,5 @@
 import type { ContentBundle, ContentPolicy, ReviewStatus } from '@/schemas';
 
-// CONTENT_POLICY is applied here and nowhere else.
-// demo   = verified + draft, public = verified only. Placeholders are never shown as real content.
 export function isVisible(status: ReviewStatus, policy: ContentPolicy): boolean {
   if (status === 'verified') return true;
   if (status === 'draft') return policy === 'demo';

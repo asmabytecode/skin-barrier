@@ -10,7 +10,6 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-// A native select with a visible label: the phone shows its own picker.
 export function Select({ label, value, options, onChange }: Props) {
   const id = useId();
   return (

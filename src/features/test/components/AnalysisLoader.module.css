@@ -15,7 +15,6 @@
   justify-content: center;
 }
 
-/* Digits: Sofia Sans Extra Condensed Black, display XL. */
 .number {
   position: relative;
   display: flex;
@@ -29,7 +28,6 @@
   color: var(--color-text);
 }
 
-/* A digit window shows one line of its strip; the edges fade like a scanner glass. */
 .window {
   display: inline-block;
   height: 1em;

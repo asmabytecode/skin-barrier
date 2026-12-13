@@ -131,7 +131,6 @@
   margin-top: var(--space-4);
 }
 
-/* a kind of step in the add sheet: closed shows the name, open explains and adds */
 .kind {
   border: var(--border-width) solid var(--color-ink);
   border-radius: var(--radius-card);

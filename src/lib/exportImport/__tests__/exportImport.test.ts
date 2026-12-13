@@ -218,7 +218,6 @@ describe('what is in the file is data, never instructions', () => {
     expect(result.value.data.profile).not.toHaveProperty('evil');
     expect(result.value.data.journal[0]).not.toHaveProperty('evil');
     expect(result.value.data.settings).not.toHaveProperty('evil');
-    // after dropping the extras the data equals the clean state
     expect(result.value.data).toEqual(state);
   });
 

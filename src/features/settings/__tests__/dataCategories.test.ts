@@ -14,7 +14,6 @@ import {
 const NOW_ISO = '2026-01-15T12:00:00.000Z';
 const base = persistedStateSchema.parse(valid);
 
-// A state that has a little of everything the categories touch.
 const full: PersistedState = {
   ...base,
   careSetup: { scenario: 'partial', ownedCategories: ['cleanser'], builtForRevision: 1 },
@@ -101,8 +100,6 @@ describe('deleting one category leaves the rest as it is', () => {
     const steps = next.routine[0]?.steps ?? [];
     expect(steps.map((step) => step.id)).toEqual(['s1', 's2', 's3', 's4']);
     expect(steps.every((step) => step.productId === undefined)).toBe(true);
-    // the category the user said they own stays "owned"; a step of the content goes back to
-    // "optional"; any other goes back to "to choose"
     expect(steps.map((step) => step.status)).toEqual([
       'owned',
       'to_choose',
@@ -196,7 +193,6 @@ describe('what is stored', () => {
   });
 });
 
-// Only the ids matter for photos: a product in the collection and a snapshot in a check.
 const withIds = (productIds: string[], scanProductIds: string[]): PersistedState => ({
   ...base,
   products: productIds.map((id) => ({ id })) as unknown as PersistedState['products'],

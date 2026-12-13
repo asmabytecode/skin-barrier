@@ -7,7 +7,6 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-// A native time field with a visible label: the phone shows its own time picker.
 export function TimeField({ label, value, onChange }: Props) {
   const id = useId();
   return (

@@ -4,11 +4,6 @@ import { analyzeSavedProfile } from '@/logic/profile';
 import { analyzeRoutine, routineProducts } from '@/logic/routine';
 import { useAppStore } from '@/store';
 
-/**
- * The analysis of the whole routine for the saved profile. It is calculated again from the
- * routine, the products and the content every time, never saved: removing a product from the
- * routine removes its observations at once.
- */
 export function useRoutineAnalysis() {
   const { content } = useServices();
   const profile = useAppStore((state) => state.profile);

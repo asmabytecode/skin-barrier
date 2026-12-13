@@ -10,15 +10,11 @@ import { useCamera } from '../hooks/useCamera';
 import { setPasteDraft } from '../utils/pasteDraft';
 import styles from '../styles/scan.module.css';
 
-/** blob: the small copy that is shown and may be kept; source: the full picture that is read. */
 type Photo = { blob: Blob; source: Blob; url: string };
 type Status = 'idle' | 'preparing' | 'reading';
 
 const TIPS: readonly MessageKey[] = ['scan.tipClose', 'scan.tipLight', 'scan.tipOnlyList'];
 
-// "Сфотографувати етикетку": a photo from the camera or the gallery is read at once (a reader that
-// sends it away asks for the consent first). The text that comes back fills the "Склад" screen,
-// where it can be corrected. Every failure has a plain message and the way to type it instead.
 export function PhotoPage() {
   const { labelReader, imageDeps, clock, features } = useServices();
   const store = useAppStoreApi();
@@ -32,8 +28,6 @@ export function PhotoPage() {
   const camera = useCamera(features.photoScan && photo === null && !asking);
   const live = camera.state !== 'off' && photo === null;
 
-  // the address of the shown picture is freed when it changes or the screen goes away
-  // a reading that ends after the person has left must not pull them back
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
@@ -146,7 +140,6 @@ export function PhotoPage() {
 
   const busy = status !== 'idle';
 
-  // the hidden file field stays inside its label: a tap anywhere else must not open the gallery
   const gallery = (look: string | undefined) => (
     <label className={`${look} ${styles.fileLabel}`}>
       {t('scan.photoFromGallery')}
@@ -248,7 +241,6 @@ export function PhotoPage() {
           <button type="button" className={styles.textLink} onClick={() => navigate('/scan/paste')}>
             {t('scan.photoText')}
           </button>
-          {/* with the live camera the shutter takes the frame; without it the phone's camera opens */}
           {live ? (
             <button
               type="button"

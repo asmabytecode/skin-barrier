@@ -1,16 +1,8 @@
 import type { Product, SkinProfile } from '@/types';
 
-// "I had a reaction to this product" (stage 8). The person points at the components she
-// suspects; the profile remembers them, and the next checks warn about them.
-//
-// Pure: the time comes as an ISO string. Marking changes the profile, so its revision goes up
-// (the old checks then show "the profile has changed", and the routine knows it was built for
-// an older profile unless the caller moves `careSetup.builtForRevision` along).
-
 export type ReactionMarked = {
   profile: SkinProfile;
   product: Product;
-  /** The ids that were really new for the profile. */
   added: string[];
 };
 

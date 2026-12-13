@@ -3,21 +3,12 @@ import { DIARY_EVENING_FROM_HOUR } from '../config';
 import { dayStartMs, utcDate, DAY_MS } from './dates';
 import { monthOf, type YearMonth } from './calendar';
 
-// The diary «Сьогодні»: which routine opens first and how complete a day is. Pure: the hour and
-// the days come in as arguments, the clock never appears here.
-
 export type DayStatus = 'full' | 'partial' | 'none';
 
-/** The routine the diary opens on: the morning before `eveningFromHour`, the evening after. */
 export function pickSlot(localHour: number, eveningFromHour = DIARY_EVENING_FROM_HOUR): Slot {
   return localHour < eveningFromHour ? 'am' : 'pm';
 }
 
-/**
- * How much of the care of a day is marked: "full" when every step of both routines is done,
- * "partial" when some are, "none" otherwise. Only steps that are in the routines now count, so a
- * removed step never makes a day look incomplete. It is a mark for one day, never a score.
- */
 export function dayStatus(
   date: string,
   logs: readonly RoutineLog[],
@@ -35,7 +26,6 @@ export function dayStatus(
   return done >= total ? 'full' : 'partial';
 }
 
-/** Done and total steps of one slot of a day. */
 export function slotProgress(
   date: string,
   slot: Slot,
@@ -49,13 +39,11 @@ export function slotProgress(
   return { done: log ? log.doneStepIds.filter((id) => ids.has(id)).length : 0, total: ids.size };
 }
 
-/** The `count` days that end with `today` (YYYY-MM-DD), oldest first. */
 export function lastDays(today: string, count: number): string[] {
   const end = dayStartMs(today);
   return Array.from({ length: count }, (_, index) => utcDate(end - (count - 1 - index) * DAY_MS));
 }
 
-/** How many days of the month have at least one marked step. */
 export function careDaysInMonth(
   month: YearMonth,
   logs: readonly RoutineLog[],

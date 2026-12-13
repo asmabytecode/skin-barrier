@@ -2,10 +2,6 @@ import type { IngredientGroup, ParsedIngredient, Product, Routine } from '@/type
 import type { Draft } from '../types';
 import { isPossible, newDraft } from '../types';
 
-// Step 6. The same active group in the product and in a product that is already in the routine.
-// Only groups the content marks as "active" are looked at (`active: true`). While the
-// cosmetologist has not marked any group, nothing is reported: we do not guess what is active.
-
 export function duplicateActives(
   product: Pick<Product, 'id'>,
   items: readonly ParsedIngredient[],

@@ -11,9 +11,6 @@ import { useDiary } from '../hooks/useDiary';
 import { longDay } from '../utils/today';
 import styles from '../components/diary.module.css';
 
-// Figma 11 «День · минулий»: the summary of a past day — the morning, the evening, then the skin
-// (the author's order, 2026-12-07).
-// «Змінити запис» turns the same screen into the editable form; changes are saved at once.
 export function DayPage() {
   const { date = '' } = useParams();
   const goBack = useBack('/calendar');

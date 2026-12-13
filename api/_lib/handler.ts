@@ -13,22 +13,12 @@ import { isOriginAllowed } from './origin.js';
 import type { RateLimiter } from './rateLimit.js';
 import type { VisionProvider } from './visionProvider.js';
 
-// The whole POST /api/analyze-label as a function from Request to Response, with everything
-// outside (environment, AI service, limiter, clock, logger) passed in. The host entry file
-// api/analyze-label.ts only wires the real parts; the tests wire fakes.
-//
-// Order (docs/architecture/API.md): method, Origin, limits, size of the body, JSON, schema, the bytes of the
-// photo, the AI, the schema of the answer. The limits are checked before anything is read or sent.
-
-// A photo of MAX_IMAGE_BYTES is about 2.0 million base64 characters; the rest is the JSON frame.
 const MAX_BODY_CHARS = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1_000;
 
 export type HandlerDeps = {
   readEnv: () => ServerEnv;
-  /** null when the service cannot be used (no key or no model). */
   createProvider: (env: ServerEnv) => VisionProvider | null;
   limiter: RateLimiter;
-  /** Turns an address into a hash; the limiter never sees the address itself. */
   hashIp: (ip: string) => string;
   logger: RequestLogger;
   now: () => number;
@@ -60,7 +50,6 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** The model is asked for bare JSON; a single code fence around it is tolerated, nothing else. */
 function modelJson(text: string): unknown {
   let body = text.trim();
   const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n?```$/.exec(body);
@@ -93,7 +82,6 @@ export function createAnalyzeLabelHandler(deps: HandlerDeps) {
     const parsed = analyzeLabelRequestSchema.safeParse(parseJson(await readBody(request)));
     if (!parsed.success) throw new ApiError('BAD_REQUEST');
 
-    // the photo itself: size after decoding, and the real format by its first bytes
     decodeImage(parsed.data.imageBase64, parsed.data.mediaType);
 
     const provider = deps.createProvider(env);

@@ -8,12 +8,10 @@ export type ContentSummary = {
 
 type Record_ = { readonly source: string; readonly reviewStatus: ReviewStatus };
 
-// The part of "source" before the first comma is the document, the rest is the place in it.
 function documentOf(source: string): string {
   return source.split(',')[0]?.trim() ?? source;
 }
 
-/** Counts the records of the (already policy-filtered) bundle by source document and status. */
 export function summarizeContent(bundle: ContentBundle): ContentSummary {
   const bySource = new Map<string, number>();
   const statuses: Record<ReviewStatus, number> = { verified: 0, draft: 0, placeholder: 0 };

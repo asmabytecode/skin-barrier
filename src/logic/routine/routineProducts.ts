@@ -1,9 +1,5 @@
 import type { Product, ProductCategory, Routine, Slot } from '@/types';
 
-// What the routine holds, as the analysis needs it: the products that stand in it (and in which
-// slots) and which categories are covered. Steps that point to a product that is not in the
-// collection are ignored, as in the product check.
-
 export type RoutineEntry = { product: Product; slots: Slot[] };
 
 const SLOT_ORDER: readonly Slot[] = ['am', 'pm'];
@@ -13,7 +9,6 @@ export const bySlotOrder = (slots: Iterable<Slot>): Slot[] => {
   return SLOT_ORDER.filter((slot) => set.has(slot));
 };
 
-/** The products of the routine, each once, in the order of the routine (morning first). */
 export function routineProducts(
   routines: readonly Routine[],
   products: readonly Product[],
@@ -38,10 +33,6 @@ export function routineProducts(
   }));
 }
 
-/**
- * The categories the user has in a slot: a step with a product from the collection, or a step the
- * user marked as "owned" without adding the product (they said they have it; we do not know what).
- */
 export function categoriesInSlots(
   routines: readonly Routine[],
   products: readonly Product[],

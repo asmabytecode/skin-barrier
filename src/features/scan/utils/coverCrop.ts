@@ -1,4 +1,3 @@
-/** The part of a video frame that is visible in a box filled with object-fit: cover. */
 export function coverCrop(
   video: { width: number; height: number },
   box: { width: number; height: number },

@@ -3,18 +3,6 @@ import { normalizeName } from '../normalizeName';
 import { GROUP_COLUMNS, INGREDIENT_COLUMNS, OPTIONAL_COLUMNS, RULE_COLUMNS } from './columns';
 import { parseCsv } from './csv';
 
-// The cosmetologist's three tables (CSV) become ingredients.json, compat-rules.json and
-// ingredient-groups.json. Pure: the script reads and writes the files.
-//
-// Safety rules, besides the schema and the audit that run after this:
-// - "перевірено" (verified) needs the texts a person relies on: a name and "Для чого" for a
-//   component, an explanation for a rule, and a source for every one of them;
-// - a verified rule may only connect verified components or groups (otherwise the public mode
-//   would show a rule about something it hides);
-// - every name in a cell must be known: a group, a skin state, a goal, a reaction, a component.
-//   A typo is an error, never a silent skip;
-// - nothing is written when there is any error (the script checks `ok`).
-
 export type Dictionary = readonly { readonly id: string; readonly labels: readonly string[] }[];
 
 export type Dictionaries = {
@@ -68,7 +56,6 @@ const LEVEL_WORDS: Readonly<Record<string, CompatibilityRule['level']>> = {
   info: 'info',
 };
 
-/** Several values in one cell: separated by "|" or by line breaks (Alt+Enter in Excel). */
 export function splitList(cell: string): string[] {
   return cell
     .split(/\r?\n|\|/)
@@ -102,7 +89,6 @@ function readTable(
   }
   return {
     rows: rows.slice(1).map((cells, index) => ({
-      // the line as the spreadsheet shows it: the header is line 1
       line: index + 2,
       get: (column: string) => {
         const at = header.indexOf(column);
@@ -153,7 +139,6 @@ export function importSheets(sheets: Sheets, dictionaries: Dictionaries): Import
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  // ---- groups ----
   const groupTable = readTable(SHEET.groups, sheets.groups, GROUP_COLUMNS, errors, warnings);
   const groups: IngredientGroup[] = [];
   for (const row of groupTable.rows) {
@@ -194,7 +179,6 @@ export function importSheets(sheets: Sheets, dictionaries: Dictionaries): Import
   const goalLookup = makeLookup(dictionaries.goals);
   const reactionLookup = makeLookup(dictionaries.reactions);
 
-  // ---- ingredients (two passes: names first, so "Відомі взаємодії" may point forward) ----
   const ingTable = readTable(
     SHEET.ingredients,
     sheets.ingredients,
@@ -319,14 +303,11 @@ export function importSheets(sheets: Sheets, dictionaries: Dictionaries): Import
   });
   const ingredientStatus = new Map(ingredients.map((item) => [item.id, item.reviewStatus]));
 
-  // ---- compatibility rules ----
   const ruleTable = readTable(SHEET.rules, sheets.rules, RULE_COLUMNS, errors, warnings);
   const compatRules: CompatibilityRule[] = [];
   const pairs = new Set<string>();
   const ruleIds = new Set<string>();
 
-  // "група: …" / "компонент: …" may be written to be explicit. Without a prefix a group is found
-  // by its Ukrainian name and a component by its INCI, synonym or id.
   const resolveRef = (value: string, where: string): CompatibilityRule['a'] | null => {
     const explicit = /^\s*(група|group|компонент|ingredient)\s*:\s*(.+)$/i.exec(value);
     const kind = explicit?.[1]?.toLowerCase();
@@ -374,7 +355,6 @@ export function importSheets(sheets: Sheets, dictionaries: Dictionaries): Import
     if (!level) errors.push(`${where}: «Рівень» має бути «обережно» або «інформація»`);
 
     const sameSlotCell = row.get(RULE_COLUMNS.sameSlotOnly).toLowerCase();
-    // empty means "no": the rule then applies whenever both are in the routine (the cautious side)
     const sameSlotOnly = YES.has(sameSlotCell);
     if (sameSlotCell !== '' && !YES.has(sameSlotCell) && !NO.has(sameSlotCell)) {
       errors.push(`${where}: «${RULE_COLUMNS.sameSlotOnly}» може бути так, ні або порожньо`);

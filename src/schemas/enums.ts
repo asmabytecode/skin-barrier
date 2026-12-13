@@ -1,16 +1,11 @@
 import { z } from 'zod';
 
-// Single source of truth for enums (the "value dictionary" from CLAUDE.md).
-// Types are derived with z.infer; do not duplicate them by hand.
-
-// ---- Content ----
 export const contentPolicySchema = z.enum(['demo', 'public']);
 export type ContentPolicy = z.infer<typeof contentPolicySchema>;
 
 export const reviewStatusSchema = z.enum(['verified', 'draft', 'placeholder']);
 export type ReviewStatus = z.infer<typeof reviewStatusSchema>;
 
-// ---- Profile ----
 export const baseTypeSchema = z.enum(['oily', 'dry', 'normal', 'unsure']);
 export type BaseType = z.infer<typeof baseTypeSchema>;
 
@@ -37,7 +32,6 @@ export const goalSchema = z.enum([
 ]);
 export type Goal = z.infer<typeof goalSchema>;
 
-// none_noticed and unknown are exclusive with everything else (checked in the profile schema).
 export const reactionGroupSchema = z.enum([
   'acids',
   'retinoids',
@@ -49,7 +43,6 @@ export const reactionGroupSchema = z.enum([
 ]);
 export type ReactionGroup = z.infer<typeof reactionGroupSchema>;
 
-// `none` is exclusive with everything else (checked in the profile schema).
 export const avoidPrefSchema = z.enum([
   'silicones',
   'sulfates',
@@ -61,7 +54,6 @@ export const avoidPrefSchema = z.enum([
 ]);
 export type AvoidPref = z.infer<typeof avoidPrefSchema>;
 
-// "Skipped" is represented by null where the field is nullable.
 export const sexSchema = z.enum(['female', 'male', 'other_or_undisclosed']);
 export type Sex = z.infer<typeof sexSchema>;
 
@@ -117,7 +109,6 @@ export type EmergencyFlag = z.infer<typeof emergencyFlagSchema>;
 export const modeSchema = z.enum(['emergency', 'see_doctor', 'barrier_first', 'standard']);
 export type Mode = z.infer<typeof modeSchema>;
 
-// ---- Care ----
 export const productCategorySchema = z.enum([
   'cleanser',
   'moisturizer',
@@ -143,7 +134,6 @@ export const frequencySchema = z.enum([
 ]);
 export type Frequency = z.infer<typeof frequencySchema>;
 
-// The answer to "Do you already have a care routine?" (stage 5).
 export const scenarioSchema = z.enum(['none', 'have', 'partial', 'skipped']);
 export type Scenario = z.infer<typeof scenarioSchema>;
 
@@ -182,20 +172,15 @@ export const observationKindSchema = z.enum([
 ]);
 export type ObservationKind = z.infer<typeof observationKindSchema>;
 
-// How much attention an observation of the whole routine asks for. It is a degree of emphasis on
-// the screen (words and shapes, never a score): there are no numbers in the routine analysis.
 export const observationSeveritySchema = z.enum(['info', 'attention', 'important']);
 export type ObservationSeverity = z.infer<typeof observationSeveritySchema>;
 
 export const intensitySchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 export type Intensity = z.infer<typeof intensitySchema>;
 
-// ---- Journal and needs (values taken from the stage 10 and 7 task texts) ----
 export const feelingSchema = z.enum(['good', 'so_so', 'bad']);
 export type Feeling = z.infer<typeof feelingSchema>;
 
-// Proposed: the CLAUDE.md dictionary has only three cycle phases; the journal task also lists
-// "after" and "don't know / don't track". Pending confirmation (see docs/architecture/decisions.md).
 export const journalCyclePeriodSchema = z.enum([
   'pre_menstrual',
   'during_menstrual',

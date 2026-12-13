@@ -13,8 +13,6 @@ const LINES: ReadonlyArray<{ icon: IconName; text: MessageKey }> = [
   { icon: 'profile', text: 'scan.consentProfile' },
 ];
 
-// Figma 15 «Згода перед першим фото»: the separate consent before the first photo is sent.
-// "No" leads to typing the composition, so the app stays fully usable without the AI.
 export function ConsentDialog({ onAgree, onDecline }: Props) {
   return (
     <section className={styles.page} aria-labelledby="consent-title">

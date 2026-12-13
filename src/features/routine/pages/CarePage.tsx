@@ -5,14 +5,9 @@ import { ActionCard, Button, EmptyState } from '@/ui';
 import { useCare } from '../hooks/useCare';
 import styles from './CarePage.module.css';
 
-// Figma 08 «Є засоби?»: asked once after the first result. "Yes" builds the routine with every
-// step still to choose and opens the scanner; "No" builds the base routine; "Skip" builds
-// nothing: the diary offers to build the routine later. Nothing is bought or added automatically.
 export function CarePage() {
   const navigate = useNavigate();
   const care = useCare();
-  // Only a routine that existed when the screen opened sends the person to the editor; a choice
-  // made here navigates by itself.
   const [builtOnOpen] = useState(() => care.setup.scenario !== null && care.routines.length > 0);
 
   if (!care.profile || !care.analysis) {

@@ -4,8 +4,6 @@ import type { ObservationView } from '../utils/describeObservation';
 import styles from '../pages/AnalysisPage.module.css';
 import { SeverityIcon } from './SeverityIcon';
 
-// One observation: its degree in words, what was found, why, the facts the analysis knows and
-// links to the products it is about. No numbers, no verdicts.
 export function ObservationCard({ view }: { view: ObservationView }) {
   const title = t(`analysis.kind.${view.kind}`);
   return (

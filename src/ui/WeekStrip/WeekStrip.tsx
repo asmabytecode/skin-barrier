@@ -3,14 +3,10 @@ import styles from './WeekStrip.module.css';
 export type DayMark = 'full' | 'partial' | 'none';
 
 export type WeekDay = {
-  /** YYYY-MM-DD */
   date: string;
-  /** Short weekday, "пн". */
   weekday: string;
-  /** Day of the month, "30". */
   day: string;
   mark: DayMark;
-  /** Full name for screen readers: "понеділок, 30 листопада, усе виконано". */
   label: string;
 };
 
@@ -18,12 +14,9 @@ type Props = {
   days: readonly WeekDay[];
   selected: string;
   onSelect: (date: string) => void;
-  /** Accessible name of the strip ("Тиждень"). */
   label: string;
 };
 
-// The week strip of the diary (Figma "Смужка тижня"): seven days, a filled dot for a day with all
-// steps done, a ring for a partial day, nothing for an empty one. The chosen day is ink.
 export function WeekStrip({ days, selected, onSelect, label }: Props) {
   return (
     <nav aria-label={label}>

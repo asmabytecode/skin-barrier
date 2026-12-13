@@ -12,13 +12,8 @@ import {
 import type { Composition } from './types';
 import { isRecognized } from './types';
 
-// Helpers for the composition of a product. The screens use them to prepare the review
-// ("here is what we understood") before the product is saved or checked.
-
 export type PreparedComposition = {
-  /** The positions in the order of the label: matched ones, then the unknown ones in place. */
   ingredients: ParsedIngredient[];
-  /** Unknown positions with the closest guesses (base ingredient ids), for the review screen. */
   suggestions: Record<string, string[]>;
   declaredConcentrations: DeclaredConcentration[];
   warnings: ParseWarningCode[];
@@ -31,7 +26,6 @@ function fromMatched(entry: MatchedItem): ParsedIngredient {
     ingredientId: entry.ingredientId,
     matchType: entry.matchType,
     groupIds: [...entry.groupIds],
-    // only a fuzzy match waits for the user; every other tier is a fact of the content
     confirmed: !entry.needsConfirmation,
   };
 }
@@ -54,7 +48,6 @@ function percentOf(text: string): number | null {
   return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
 }
 
-/** Parse + normalize a pasted text. Nothing is invented: what is not found stays unknown. */
 export function prepareComposition(
   text: string,
   content: InciContent,
@@ -83,15 +76,10 @@ export function prepareComposition(
   return { ingredients, suggestions, declaredConcentrations, warnings: parsed.warnings };
 }
 
-/** The product has no composition yet: it is saved as "needs a composition" and not analysed. */
 export function needsComposition(product: Pick<Product, 'ingredients' | 'inciRaw'>): boolean {
   return product.ingredients.length === 0 && product.inciRaw.trim() === '';
 }
 
-/**
- * Step 1 of the analysis: the composition the analysis works with. The reviewed positions of
- * the product win; with none, the raw text is parsed now (a product saved by an older version).
- */
 export function resolveComposition(
   product: Pick<Product, 'ingredients' | 'inciRaw'>,
   content: InciContent,
@@ -116,7 +104,6 @@ export type ProductCoverage = {
   isSufficient: boolean;
 };
 
-/** The coverage of reviewed positions. Fuzzy matches that wait for a confirmation do not count. */
 export function coverageOfComposition(
   composition: Composition,
   config: InciConfig = DEFAULT_INCI_CONFIG,

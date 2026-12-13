@@ -1,19 +1,7 @@
-// Content audit. Usage:
-//   npm run content:audit                    prints counts per file, updates CONTENT_TODO.md
-//   npm run content:audit -- --strict        also exits with code 1 if any record is not 'verified'
-//   npm run content:audit -- --no-write      does not touch CONTENT_TODO.md (used by `npm run check`)
-// Schema errors, duplicate ids and broken references always give exit code 1.
-
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  auditContent,
-  formatReport,
-  hasNonVerified,
-  renderTodoSection,
-  replaceTodoSection,
-} from '../../src/content/audit';
+import { auditContent, formatReport, hasNonVerified } from '../../src/content/audit';
 import { CONTENT_FILES, SINGLE_RECORD_FILES } from '../../src/content/files';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -34,16 +22,6 @@ for (const { file } of [...CONTENT_FILES, ...SINGLE_RECORD_FILES]) {
 
 const report = auditContent(raw);
 console.log(formatReport(report));
-
-if (!args.has('--no-write')) {
-  const todoPath = join(root, 'CONTENT_TODO.md');
-  const current = existsSync(todoPath) ? readFileSync(todoPath, 'utf8') : '# CONTENT_TODO\n';
-  const next = replaceTodoSection(current, renderTodoSection(report));
-  if (next !== current) {
-    writeFileSync(todoPath, next, 'utf8');
-    console.log('CONTENT_TODO.md updated');
-  }
-}
 
 if (report.errors.length > 0) process.exit(1);
 if (args.has('--strict') && hasNonVerified(report)) {

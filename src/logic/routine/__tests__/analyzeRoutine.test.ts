@@ -43,7 +43,6 @@ function product(name: string, category: ProductCategory, text: string): Product
   };
 }
 
-/** The base routine of the persona with the products attached the way the screens attach them. */
 function routinesOf(
   who: Persona,
   placement: { am?: Product[]; pm?: Product[] },
@@ -80,9 +79,6 @@ const hasNumber = (value: unknown): boolean => {
   return false;
 };
 
-// Persona T7 (plan, section 5): (1) a cleanser without actives, morning and evening; (2) an AHA
-// toner, evening; (3) a retinoid serum, evening; (4) a moisturizer with Parfum, morning and
-// evening. There is no sunscreen.
 const cleanser = product('cleanser', 'cleanser', BASE);
 const toner = product(
   'toner',
@@ -204,7 +200,6 @@ describe('analyzeRoutine: only some of the products (the mixed scenario)', () =>
     expect(kinds(result)).toEqual(['missing_base_step', 'missing_base_step']);
     const missing = result.map((entry) => entry.params['categories']?.[0]).sort();
     expect(missing).toEqual(['moisturizer', 'sunscreen']);
-    // the moisturizer is missing in the morning and in the evening: one observation
     const moisturizer = result.find((entry) => entry.params['categories']?.[0] === 'moisturizer');
     expect(moisturizer?.params['slots']).toEqual(['am', 'pm']);
     expect(result.every((entry) => entry.severity === 'info')).toBe(true);
@@ -343,7 +338,6 @@ describe('analyzeRoutine: the other kinds', () => {
     const scrub = product('scrub', 'exfoliant', 'Aqua, Glycerin, Panthenol, Allantoin, Squalane');
     const routines = routinesOf(T7, { pm: [toner, serum, scrub] });
     const both = analyzeRoutine(routines, [toner, serum, scrub], T7.profile, T7.analysis, unmarked);
-    // the toner and the serum are not "active" for the content; one exfoliant is not "many"
     expect(kinds(both)).not.toContain('many_actives_in_slot');
     expect(kinds(both)).not.toContain('duplicate_active');
     const two = product('scrub2', 'exfoliant', 'Aqua, Glycerin, Panthenol, Allantoin, Squalane');

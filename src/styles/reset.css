@@ -29,8 +29,6 @@ ul {
   margin: 0;
 }
 
-/* Type scale of «Ранковий туман»: a screen title is Sofia Sans Extra Condensed Black 34/34 in
-   upper case (style "Дисплей/M"), a section title is Dela Gothic One 16/20 ("Акцент/M"). */
 h1 {
   font-family: var(--font-display);
   font-size: var(--font-size-display-m);
@@ -52,7 +50,6 @@ h3 {
   line-height: var(--line-height-text-l);
 }
 
-/* Links stand apart by colour and weight; inside running text they are also underlined. */
 a {
   color: var(--color-ink);
   font-weight: var(--font-weight-medium);
@@ -97,7 +94,6 @@ hr {
   }
 }
 
-/* Text for screen readers only (a label already shown by a card bar, a state word). */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -110,7 +106,6 @@ hr {
   border: 0;
 }
 
-/* A screen title (style "Дисплей/L"): the big upper-case heading of the poster screens. */
 .display-l {
   font-family: var(--font-display);
   font-size: var(--font-size-display-l);
@@ -119,7 +114,6 @@ hr {
   text-transform: uppercase;
 }
 
-/* The label style "Лейбл/Капітель": small capitals above a group. */
 .caps {
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);

@@ -64,7 +64,6 @@ describe('«Сьогодні»', () => {
     expect(store.getState().routineLog).toEqual([
       { date: TODAY, slot: 'am', doneStepIds: ['am-1'] },
     ]);
-    // the button only confirms what is already written down
     fireEvent.click(screen.getByRole('button', { name: t('diary.skinSave') }));
     expect(screen.getByRole('button', { name: t('diary.skinSaved') })).toBeInTheDocument();
     fireEvent.click(box);
@@ -75,7 +74,6 @@ describe('«Сьогодні»', () => {
     openToday();
     fireEvent.click((await screen.findAllByRole('radio', { name: t('diary.evening') }))[0]!);
     expect(screen.queryByRole('checkbox', { name: t('category.sunscreen') })).toBeNull();
-    // the skin card is closed until asked for, and folds back
     expect(screen.queryByRole('heading', { name: t('diary.skinTitle') })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t('diary.skinTap')) }));
     expect(screen.getByRole('heading', { name: t('diary.skinTitle') })).toBeInTheDocument();
@@ -148,7 +146,6 @@ describe('the calendar and a past day', () => {
       await screen.findByRole('heading', { name: t('diary.dayTitle.so_so') }),
     ).toBeInTheDocument();
     expect(screen.getByText('«Після тоніка»')).toBeInTheDocument();
-    // read-only until «Змінити запис»
     expect(screen.queryByRole('checkbox')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t('diary.editEntry') }));
     expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);

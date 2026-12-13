@@ -11,10 +11,6 @@ import {
   type LabelContent,
 } from './labels';
 
-// The words of one observation. The logic gives only ids and keys; the text is written here,
-// from the content and the interface dictionary. Wording is neutral: a wish is a wish, a
-// possible match is "possible", and nothing here says "safe" or "forbidden".
-
 type Context = {
   content: LabelContent;
   profile: Pick<SkinProfile, 'conditions'> | null;
@@ -121,7 +117,6 @@ function wish(observation: Observation, { content }: Context): string[] {
   return observation.possible ? [line, t('scan.possibleTag')] : [line];
 }
 
-/** The lines of text for one observation. */
 export function describeObservation(observation: Observation, context: Context): string[] {
   switch (observation.kind) {
     case 'personal_restriction':

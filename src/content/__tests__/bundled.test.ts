@@ -3,7 +3,6 @@ import { OBSERVATION_TEMPLATE_IDS, QUESTION_IDS } from '@/schemas';
 import raw from '../data/observation-templates.json';
 import { loadBundledContent } from '../bundled';
 
-// The real files of src/content go through the same loader as in the app.
 describe('bundled content', () => {
   it.each(['demo', 'public'] as const)('loads and validates in %s mode', (policy) => {
     expect(loadBundledContent(policy).ok).toBe(true);
@@ -34,7 +33,6 @@ describe('bundled content', () => {
     const publicMode = loadBundledContent('public');
     if (!demo.ok || !publicMode.ok) throw new Error('content must load');
     const ids = demo.value.bundle.ingredientGroups.map((group) => group.id);
-    // 24 groups: "alcohols" of the spec are two groups (denatured and fatty), plus 3 preference groups
     expect(ids).toEqual([
       'aha',
       'bha',
@@ -64,9 +62,7 @@ describe('bundled content', () => {
       'sulfates',
       'parabens',
     ]);
-    // the list of comedogenic oils is not given: the group is a placeholder and is hidden
     expect(ids).not.toContain('comedogenic_oils');
-    // the public mode shows only what a specialist has verified
     for (const item of [
       ...publicMode.value.bundle.ingredientGroups,
       ...publicMode.value.bundle.ingredients,
@@ -80,8 +76,6 @@ describe('bundled content', () => {
     if (!demo.ok) throw new Error('content must load');
     const ingredients = demo.value.bundle.ingredients;
     expect(ingredients.length).toBeGreaterThan(50);
-    // rows that still carry the source of the prefill hold names and groups only;
-    // the cosmetologist writes her own source when she fills a row in
     const prefilled = ingredients.filter((item) =>
       item.source.startsWith('Довідкові дані для перевірки'),
     );
@@ -96,7 +90,6 @@ describe('bundled content', () => {
       expect(item.knownInteractions).toEqual([]);
       expect(item.supports).toEqual([]);
     }
-    // a compatibility rule always comes from a named source
     for (const rule of demo.value.bundle.compatRules) expect(rule.source.length).toBeGreaterThan(0);
     const inci = (name: string) => ingredients.find((item) => item.inci === name);
     expect(inci('Retinol')?.groups).toEqual(['retinoids']);
@@ -111,7 +104,6 @@ describe('bundled content', () => {
     for (const group of groups) {
       expect(group.source.length).toBeGreaterThan(0);
       expect(group.nameUk).not.toBeNull();
-      // descriptions come from the cosmetologist: none is invented
       expect(group.description).toBeNull();
       if (group.patterns.length > 0) expect(group.reviewStatus).toBe('draft');
     }
@@ -120,7 +112,6 @@ describe('bundled content', () => {
     expect(patterns('sulfates')).toEqual(['sodium lauryl sulfate', 'sodium laureth sulfate']);
     expect(patterns('parabens')).toEqual(['*paraben']);
     expect(patterns('fragrance')).toEqual(['parfum', 'fragrance', 'aroma']);
-    // fatty alcohols are their own group and never match the denatured alcohol
     expect(patterns('fatty_alcohols')).toEqual([
       'cetyl alcohol',
       'cetearyl alcohol',
@@ -136,7 +127,6 @@ describe('bundled content', () => {
     const ids = records.map((record) => record.id);
     for (const id of Object.values(OBSERVATION_TEMPLATE_IDS)) expect(ids, id).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
-    // a text is there only when it came from the spec (draft); the rest waits for the cosmetologist
     for (const record of records) {
       if (record.reviewStatus === 'placeholder') {
         expect(record.text).toBeNull();
@@ -163,7 +153,6 @@ describe('bundled content', () => {
     expect(`${many?.text} ${many?.why}`).toBe(
       'У твоїй рутині є декілька засобів із відлущувальними компонентами. Одночасне використання може підвищувати ризик подразнення, особливо з урахуванням зазначеної чутливості шкіри.',
     );
-    // not verified yet: hidden in the public mode, placeholders hidden everywhere
     expect(publicMode.value.bundle.observationTemplates).toEqual([]);
     expect(demo.value.bundle.observationTemplates).toHaveLength(2);
   });

@@ -8,9 +8,6 @@ import styles from './PersistenceGate.module.css';
 
 type Props = { children: ReactNode };
 
-// Between the store and the router:
-// - corrupted saved data: the "Дані пошкоджені" screen instead of the app;
-// - storage unavailable or full: the app works, with a visible banner (no white screen).
 export function PersistenceGate({ children }: Props) {
   const persistence = useAppStore((state) => state.persistence);
   const store = useAppStoreApi();

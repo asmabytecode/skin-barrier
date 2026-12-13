@@ -2,14 +2,9 @@ import type { LabelReader } from '../ports';
 import { err, ok } from '../result';
 import { extractComposition } from './extractComposition';
 
-// Reads the text of a label on the phone itself (tesseract.js): free, and the photo never leaves
-// the device. The engine and the English and Polish data are our own files in /ocr (copied at build time,
-// see vite.config.ts); they are fetched at the first scan. It needs a browser: tried by hand.
-
 const MIN_WIDTH = 1600;
 const MAX_SIDE = 2600;
 
-// small print is read better when the picture is large enough
 async function prepare(image: Blob): Promise<HTMLCanvasElement> {
   const bitmap = await createImageBitmap(image, { imageOrientation: 'from-image' });
   const scale = Math.min(
@@ -53,7 +48,6 @@ export function createDeviceLabelReader(): LabelReader {
           await worker.terminate();
         }
       } catch {
-        // the files could not be loaded, or the browser cannot run the engine
         return err({ code: 'UNAVAILABLE' });
       }
     },

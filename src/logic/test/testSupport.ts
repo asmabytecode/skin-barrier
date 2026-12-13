@@ -1,7 +1,5 @@
 import type { Question } from '@/types';
 
-// Small questionnaire for the unit tests of this module. Same shape as questionnaire.json.
-
 export function option(id: string, extra: Partial<Question['options'][number]> = {}) {
   return {
     id,

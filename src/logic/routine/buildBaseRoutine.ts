@@ -13,8 +13,6 @@ import type { BuiltRoutine, RoutineNote } from './types';
 
 type BaseStep = { category: ProductCategory; frequency: Frequency };
 
-// The base routine from the spec: the morning cleanser is "if needed", sunscreen is always
-// in the morning, toners, essences and serums are never required.
 const BASE_STEPS: Record<Slot, readonly BaseStep[]> = {
   am: [
     { category: 'cleanser', frequency: 'as_needed' },
@@ -31,16 +29,9 @@ export const BASE_CATEGORIES: readonly ProductCategory[] = ['cleanser', 'moistur
 
 export const ROUTINE_IDS: Record<Slot, string> = { am: 'routine-am', pm: 'routine-pm' };
 
-/** Step ids are made from the slot and the category, so a rebuild keeps the "done today" marks. */
 export const baseStepId = (slot: Slot, category: ProductCategory) => `${slot}-${category}`;
 export const optionalStepId = (slot: Slot, contentId: string) => `${slot}-opt-${contentId}`;
 
-/**
- * Builds the morning and the evening routine from the profile. No language model, no clock:
- * the same arguments always give the same result.
- *
- * `ownedCategories` are the categories the user already has; their steps get the status "owned".
- */
 export function buildBaseRoutine(
   profile: Pick<SkinProfile, 'goals'>,
   analysis: ProfileAnalysis,
@@ -66,10 +57,8 @@ export function buildBaseRoutine(
         category: info.category,
         contentId: info.id,
         status: 'optional',
-        // a neutral value while the content has no frequency for the step
         frequency: info.frequency ?? 'as_needed',
       };
-      // Sunscreen stays the last step of the morning; in the evening the extra step goes to the end.
       const last = steps[steps.length - 1];
       if (slot === 'am' && last?.category === 'sunscreen')
         steps.splice(steps.length - 1, 0, optional);

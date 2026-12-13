@@ -2,10 +2,6 @@ import type { Ingredient, ParsedIngredient, SkinProfile } from '@/types';
 import type { Draft } from '../types';
 import { isPossible, newDraft } from '../types';
 
-// Step 4. Cautions written in the ingredient cards whose conditions match the profile.
-// A caution without conditions is not about a person's state, so it is not used here.
-// `key` is the index of the caution in the card: the screen shows the text from the content.
-
 export function ingredientCautions(
   items: readonly ParsedIngredient[],
   profile: Pick<SkinProfile, 'conditions'>,

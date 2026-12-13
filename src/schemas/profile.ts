@@ -16,7 +16,6 @@ import {
   sexSchema,
 } from './enums';
 
-// "Exclusive" values (none_noticed, unknown, none) cannot be combined with anything else.
 const reactionsSchema = z
   .array(reactionGroupSchema)
   .refine(
@@ -32,7 +31,6 @@ const avoidSchema = z
 
 export const skinProfileSchema = z.object({
   id: idSchema,
-  // +1 on every confirmed change
   revision: z.number().int().min(1),
   baseType: baseTypeSchema,
   conditions: z.array(conditionSchema),
@@ -40,8 +38,6 @@ export const skinProfileSchema = z.object({
   goalOtherText: z.string().max(LIMITS.otherText).optional(),
   reactions: reactionsSchema,
   reactionOtherText: z.string().max(LIMITS.otherText).optional(),
-  // Ids of ingredients the user reported a reaction to (marked on a product card, stage 8).
-  // Not an answer of the test: a new test keeps them.
   reactionIngredients: z.array(idSchema),
   avoid: avoidSchema,
   sex: sexSchema.nullable(),
@@ -56,7 +52,6 @@ export const skinProfileSchema = z.object({
     productsCount: productsCountSchema.nullable(),
     careTime: careTimeSchema.nullable(),
   }),
-  // Ids of contradictions the user was asked about (provisional, see docs/architecture/decisions.md).
   contradictions: z.array(z.string().max(LIMITS.id)),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,

@@ -155,7 +155,6 @@ describe('"I had a reaction to this product" (scenario 4)', () => {
     expect(state.careSetup.builtForRevision).toBe(2);
     expect(state.products[0]?.userReactions).toHaveLength(1);
 
-    // another product with the same ingredient now gives a personal warning
     router.navigate('/scan/check/p2');
     expect(await screen.findByText(t('scan.stamp.personal_warnings'))).toBeInTheDocument();
   });

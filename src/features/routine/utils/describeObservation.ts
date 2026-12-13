@@ -12,11 +12,6 @@ import type {
   Slot,
 } from '@/types';
 
-// Turns one observation of the routine analysis into words. The logic gives ids and keys; the
-// texts come from the content (observation templates, rules, questionnaire options, ingredient
-// names) and from the interface dictionary. Nothing is invented: when the content has no text
-// the screen says "Інформація готується". There are no numbers and no verdicts anywhere.
-
 export type ObservationContent = Pick<
   ContentBundle,
   | 'observationTemplates'
@@ -31,15 +26,10 @@ export type ObservationView = {
   id: string;
   severity: RoutineObservation['severity'];
   kind: ObservationKind;
-  /** What was found: from the template, or "being prepared". */
   text: string;
-  /** Why it matters: from the template or the rule, or "being prepared" (a personal reason is worded here). */
   why: string;
-  /** Short lines of facts the logic knows: when, which components, what the profile says. */
   facts: string[];
-  /** The products the observation is about, to link to their cards. */
   products: { id: string; name: string }[];
-  /** The rule behind a conflict, when the content has one. */
   ruleSource: string | null;
 };
 
@@ -59,7 +49,6 @@ function optionLabel(
   return filled(label) ? label : null;
 }
 
-/** A condition or a reaction group, worded the way the questionnaire worded it. */
 function profileValueLabel(content: ObservationContent, value: string): string {
   return (
     conditionName(content, value) ??

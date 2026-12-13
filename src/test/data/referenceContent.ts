@@ -1,8 +1,5 @@
 import type { ContentBundle, Ingredient, IngredientGroup } from '@/schemas';
 
-// Invented records for tests of the reference (never shown in the real app).
-// The real content has no ingredient records yet: the cosmetologist has not given any.
-
 const TEST_SOURCE = 'test fixture';
 
 export function group(

@@ -1,6 +1,5 @@
 import { addNote, type Rule } from '../ruleTypes';
 
-// Priority 5: the base type. "Not sure" asks to repeat the test later.
 export const baseType: Rule = {
   id: 'base_type',
   priority: 5,

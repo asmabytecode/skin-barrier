@@ -8,8 +8,6 @@ import { describeRoutineObservation } from '../utils/describeObservation';
 import { useRoutineAnalysis } from '../hooks/useRoutineAnalysis';
 import styles from './AnalysisPage.module.css';
 
-// "Аналіз мого догляду": what is wrong with the set of products and why. A list of observations
-// with explanations, links to the products and the rule; no numbers and no overall grade.
 export function AnalysisPage() {
   const goBack = useBack('/routine');
   const { profile, products, observations, productCount, bundle } = useRoutineAnalysis();

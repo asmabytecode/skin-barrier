@@ -1,6 +1,5 @@
 import type { Routine, RoutineStep } from '@/types';
 
-// Changes the product of one step. Without a product the step waits for a choice again.
 export function setStepProduct(
   routine: Routine,
   stepId: string,

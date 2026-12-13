@@ -4,16 +4,6 @@ import { levenshtein } from './levenshtein';
 import { normalizeText } from './normalizeText';
 import type { MatchedItem, NormalizeResult, ParsedItem, UnknownItem } from './types';
 
-// Matches parsed positions against the reference content. Pure: the content is an argument.
-//
-// The order of the tiers is fixed, and a higher tier always wins over a lower one:
-//   1. exact:         the name is the INCI name of an ingredient;
-//   2. alias:         the name is a Ukrainian name or a synonym;
-//   3. group_pattern: the name fits a lexical pattern of a group ("*sulfate", "parfum");
-//   4. fuzzy:         one edit-distance neighbour (a typo). Never counts without a confirmation.
-// Every tier looks at all the names of a position (the whole name, the main one, the
-// alternatives), so "Aqua (Water)" is found by either.
-
 export type InciContent = {
   readonly ingredients: readonly Ingredient[];
   readonly ingredientGroups: readonly IngredientGroup[];
@@ -27,7 +17,6 @@ type CompiledPattern = {
   core: string;
 };
 
-/** The pattern grammar: "*x" ends with x, "x*" starts with x, "*x*" contains x, "x" is the whole name. */
 export function compilePattern(groupId: string, pattern: string): CompiledPattern | null {
   const trimmed = pattern.trim();
   const starts = trimmed.startsWith('*');
@@ -107,7 +96,6 @@ function fuzzyMatch(
   matched: { ingredient: Ingredient; name: string; distance: number } | null;
   suggestions: string[];
 } {
-  // the best distance per ingredient, over all names of the position
   const best = new Map<string, { ingredient: Ingredient; name: string; distance: number }>();
   for (const name of names) {
     const limit = fuzzyDistanceFor(name.length, config);

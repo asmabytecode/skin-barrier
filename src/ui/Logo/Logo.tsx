@@ -5,24 +5,19 @@ import styles from './Logo.module.css';
 
 type Variant = 'full' | 'compact' | 'inverse' | 'mark' | 'splash';
 
-// Size of each variant in CSS pixels. The wordmark keeps the Figma ratio 383 x 123.
 const SIZE: Record<Variant, { src: string; width: number; height: number }> = {
-  full: { src: logoFull, width: 284, height: 91 }, // splash, welcome
-  compact: { src: logoFull, width: 125, height: 40 }, // headers
-  inverse: { src: logoInverse, width: 284, height: 91 }, // on ink or eucalyptus
-  mark: { src: logoMark, width: 48, height: 48 }, // the app icon "[s]"
-  splash: { src: logoMark, width: 144, height: 144 }, // loading screen
+  full: { src: logoFull, width: 284, height: 91 },
+  compact: { src: logoFull, width: 125, height: 40 },
+  inverse: { src: logoInverse, width: 284, height: 91 },
+  mark: { src: logoMark, width: 48, height: 48 },
+  splash: { src: logoMark, width: 144, height: 144 },
 };
 
 type Props = {
   variant?: Variant;
-  /** Text for screen readers. The caller passes it from t(), so the brand name is not hardcoded here. */
   label: string;
 };
 
-// The Skinread logo «SKIN [READ]» (Figma "Лого/Основне", "Лого/Інверсне", "Іконка застосунку/Темна").
-// The SVG files are exported from Figma with outlined letters, so the logo looks the same without
-// any font and must not be redrawn in code.
 export function Logo({ variant = 'full', label }: Props) {
   const { src, width, height } = SIZE[variant];
   return <img className={styles.logo} src={src} width={width} height={height} alt={label} />;

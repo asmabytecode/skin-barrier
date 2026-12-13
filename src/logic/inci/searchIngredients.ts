@@ -1,22 +1,13 @@
 import type { Ingredient, IngredientGroup } from '@/schemas';
 import { normalizeText } from './normalizeText';
 
-// Search in the reference. Pure: the content comes as an argument.
-// A query matches the Ukrainian name, the INCI name and the aliases (Ukrainian and English).
-// Order: exact name, then names that start with the query, then words that start with it,
-// then any occurrence, then "every word of the query is somewhere". Equal scores keep the
-// order of the content file.
-
-// The functions take only the lists they need, read-only (the callers may hold readonly arrays).
 type WithIngredients = { readonly ingredients: readonly Ingredient[] };
 type WithGroups = { readonly ingredientGroups: readonly IngredientGroup[] };
 
 export type SearchOptions = {
-  /** Keep only ingredients of this category (exact text of `category`). */
   category?: string | null;
 };
 
-// Lower number = better match.
 const EXACT = 0;
 const PREFIX = 1;
 const WORD_PREFIX = 2;
@@ -49,7 +40,6 @@ function rank<T>(
   fieldsOf: (item: T) => readonly (string | null)[],
 ): T[] {
   const normalized = normalizeText(query);
-  // an empty query is "show everything", in the order of the content
   if (normalized === '') return [...items];
   const words = normalized.split(' ');
   return items
@@ -86,12 +76,10 @@ export function searchGroups(query: string, content: WithGroups): IngredientGrou
   return rank(content.ingredientGroups, query, (group) => [group.nameUk]);
 }
 
-/** The ingredients that belong to a group, in the order of the content. */
 export function ingredientsOfGroup(groupId: string, content: WithIngredients): Ingredient[] {
   return content.ingredients.filter((ingredient) => ingredient.groups.includes(groupId));
 }
 
-/** Ingredients that are in no (visible) group. */
 export function ungroupedIngredients(content: WithIngredients & WithGroups): Ingredient[] {
   const known = new Set(content.ingredientGroups.map((group) => group.id));
   return content.ingredients.filter(
@@ -99,7 +87,6 @@ export function ungroupedIngredients(content: WithIngredients & WithGroups): Ing
   );
 }
 
-/** The distinct categories of the ingredients, sorted, without empty ones. */
 export function categoriesOf(content: WithIngredients): string[] {
   const unique = new Set<string>();
   for (const ingredient of content.ingredients) {

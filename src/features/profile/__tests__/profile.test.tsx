@@ -26,7 +26,6 @@ function setup(
   prepare?: (store: ReturnType<typeof createTestStore>) => void,
 ) {
   const store = createTestStore();
-  // The result screen sends an unfinished test away at once, so the data must be there before rendering.
   prepare?.(store);
   const router = createMemoryRouter(
     [
@@ -61,7 +60,6 @@ const finish = (store: ReturnType<typeof createTestStore>, answers: TestAnswers)
     });
   });
 
-// A saved profile built from a persona, as if it had been confirmed before.
 function saved(store: ReturnType<typeof createTestStore>, answers: TestAnswers): SkinProfile {
   const { profile } = buildProfile(answers, content.bundle, NOW, {
     id: 'saved-profile',
@@ -72,7 +70,6 @@ function saved(store: ReturnType<typeof createTestStore>, answers: TestAnswers):
   return profile;
 }
 
-// "Next" saves the profile; without an account a dialog is offered first, and "Later" goes on.
 function confirmResult() {
   fireEvent.click(screen.getByRole('button', { name: t('profile.nextRoutine') }));
   fireEvent.click(screen.getByRole('button', { name: t('profile.saveOfferLater') }));
@@ -95,9 +92,7 @@ describe('ResultPage', () => {
     expect(screen.getByRole('heading', { name: t('profile.resultHeading') })).toBeInTheDocument();
     expect(screen.queryByText(t('profile.doctorBannerTitle'))).not.toBeInTheDocument();
     expect(screen.getByText('Жирна або схильна до жирності')).toBeInTheDocument();
-    // the summary: "the main thing now" follows the mode
     expect(screen.getByText(t('profile.priorityStandard'))).toBeInTheDocument();
-    // the full texts (author's Figma texts) and the goals open in the details sheet
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t('profile.priorityLabel')) }));
     const sheet = within(document.body);
     const oily = content.bundle.skinTypes.find((item) => item.baseType === 'oily');
@@ -105,7 +100,6 @@ describe('ResultPage', () => {
     expect(
       sheet.getAllByRole('heading', { name: t('profile.recommendationsTitle') }).length,
     ).toBeGreaterThanOrEqual(1);
-    // the goals are listed in one line
     expect(document.body.textContent).toContain(
       optionLabel(questions, 'q3_goals', 'reduce_breakouts'),
     );
@@ -122,7 +116,6 @@ describe('ResultPage', () => {
     expect(profile?.revision).toBe(1);
     expect(profile?.id).toBe('profile-1');
     expect(profile?.baseType).toBe('oily');
-    // no answer about the care yet: the next screen is "Мій догляд"
     expect(router.state.location.pathname).toBe('/care');
   });
 
@@ -168,7 +161,6 @@ describe('ResultPage', () => {
     const restrictions = screen
       .getByRole('heading', { name: t('profile.avoidTitle') })
       .closest('section') as HTMLElement;
-    // short chip names, one per component group
     expect(within(restrictions).getByText(t('profile.avoidChip.acids'))).toBeInTheDocument();
     expect(
       within(restrictions).getAllByText(t('profile.avoidChip.fragrance_essential_oils')),

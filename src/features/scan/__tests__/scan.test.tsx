@@ -37,7 +37,6 @@ describe('the scanner: paste, review, check', () => {
     const lines = within(personal)
       .getAllByRole('listitem')
       .map((item) => item.textContent ?? '');
-    // reaction to acids first, then the condition (sensitive skin), the wish is in its own block
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain('Гліколева кислота');
     expect(lines[1]).toContain(t('scan.pending'));
@@ -70,7 +69,6 @@ describe('the scanner: paste, review, check', () => {
     expect(await screen.findByText(t('scan.stamp.may_fit'))).toBeInTheDocument();
     const section = screen.getByRole('list', { name: t('scan.possibleTitle') });
     expect(within(section).getByText(/Niacinamlde/)).toBeInTheDocument();
-    // the key components do not include the possible match
     expect(screen.queryByRole('button', { name: /Ніацинамід/ })).not.toBeInTheDocument();
   });
 
@@ -81,7 +79,6 @@ describe('the scanner: paste, review, check', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Гліцерин/ }));
     const sheet = within(screen.getByRole('dialog'));
     expect(sheet.getByRole('heading', { name: /glycerin|Гліцерин/i })).toBeInTheDocument();
-    // either the plain texts (labelled) or, without them, "being prepared": never empty
     expect(
       sheet.queryByText(t('scan.plainWhat')) ?? sheet.queryByText(t('scan.plainPending')),
     ).toBeInTheDocument();
@@ -159,11 +156,9 @@ describe('the history of checks', () => {
     expect(await screen.findByText(t('scan.stamp.may_fit'))).toBeInTheDocument();
     expect(screen.queryByText(t('scan.oldBannerTitle'))).not.toBeInTheDocument();
     const [first1] = first.store.getState().scans;
-    // the second render restarts the fake id counter, so the old result gets an id of its own
     const scan = first1 ? { ...first1, id: 'scan-old' } : undefined;
     cleanup();
 
-    // the profile moved on to revision 2
     const second = renderApp(`/scan/result/${scan?.id}`, {
       persona: PERSONAS.T1,
       profilePatch: { revision: 2 },
@@ -172,7 +167,6 @@ describe('the history of checks', () => {
     });
     expect(await screen.findByText(t('scan.oldBannerTitle'))).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: t('scan.recheck') }));
-    // the same product checked again updates its record: no doubles in the history
     await waitFor(() => expect(second.store.getState().scans[0]?.profileRevision).toBe(2));
     expect(second.store.getState().scans).toHaveLength(1);
     await waitFor(() =>

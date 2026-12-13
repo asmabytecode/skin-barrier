@@ -1,12 +1,6 @@
 import type { ImageMediaType } from '../../src/schemas/api.js';
 import { ApiError } from './errors.js';
 
-// The only place that knows which AI service reads the label. The rest of the function talks to
-// the VisionProvider interface, so the service can be replaced (or faked in tests) in one file.
-//
-// The instruction below is in English on purpose (more reliable) and is part of the contract:
-// it does not change without a note in docs/architecture/decisions.md.
-
 export const SYSTEM_INSTRUCTION =
   'You read cosmetic product labels. From the photo, extract ONLY text that is visibly printed on the label. ' +
   'Return a single JSON object and nothing else, with these keys: productName (string or null), brand (string or null), ' +
@@ -20,7 +14,6 @@ export const SYSTEM_INSTRUCTION =
 export type VisionInput = { readonly base64: string; readonly mediaType: ImageMediaType };
 
 export interface VisionProvider {
-  /** The raw text the model answered with. Throws ApiError (AI_UNAVAILABLE or TIMEOUT). */
   readLabel(input: VisionInput): Promise<string>;
 }
 
@@ -41,8 +34,6 @@ function isAbort(error: unknown): boolean {
   return error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError');
 }
 
-// A 400 from the service is usually "the image is not usable" (the answer is "not recognised"),
-// but also "the account has no credit left" (the service is unavailable for everyone).
 async function mapHttpError(response: Response): Promise<ApiError> {
   if (response.status !== 400) return new ApiError('AI_UNAVAILABLE');
   try {
@@ -50,9 +41,7 @@ async function mapHttpError(response: Response): Promise<ApiError> {
     const message = JSON.stringify(body).toLowerCase();
     if (message.includes('credit') || message.includes('billing'))
       return new ApiError('AI_UNAVAILABLE');
-  } catch {
-    // an unreadable body is treated as a bad image
-  }
+  } catch {}
   return new ApiError('AI_BAD_RESPONSE');
 }
 

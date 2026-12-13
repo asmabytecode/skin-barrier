@@ -14,15 +14,12 @@ type Props = {
   onText: (text: string) => void;
 };
 
-/** The topic plate over a question ("БАЗОВИЙ ТИП"); null for a question without a topic. */
 function topicOf(questionId: string): string | null {
   const key = `test.topic.${questionId}` as MessageKey;
   const text = t(key);
   return text === key ? null : text;
 }
 
-// Draws any question from its data: nothing here depends on a particular question.
-// Layout from Figma 03 and 04: the topic plate, the big title, the hint, the options.
 export function QuestionView({ question, answers, onSelect, onOtherText, onText }: Props) {
   const answer = answers[question.id];
   const selected = selectedOptionIds(answer);
@@ -37,7 +34,6 @@ export function QuestionView({ question, answers, onSelect, onOtherText, onText 
       : t('test.hintMulti')
     : t('test.hintSingle');
 
-  // A labelled group instead of <fieldset>: legends do not take part in flex layout.
   return (
     <div className={styles.question} role="group" aria-labelledby={titleId}>
       {topic ? (

@@ -1,8 +1,5 @@
 import type { Routine, RoutineStep } from '@/types';
 
-// "Remove from the routine": a step that was added together with the product disappears; a step
-// of the built routine stays and waits for another product again.
-
 function emptied(step: RoutineStep): RoutineStep {
   const next: RoutineStep = {
     ...step,

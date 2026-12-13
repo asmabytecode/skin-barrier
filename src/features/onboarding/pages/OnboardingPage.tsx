@@ -10,15 +10,12 @@ const FEATURES: ReadonlyArray<{ tone: string; title: MessageKey; text: MessageKe
   { tone: 'apricot', title: 'onboarding.featureScan', text: 'onboarding.featureScanText' },
 ];
 
-// Figma 01 «Привітання»: the logo, the big title, what the app does in three lines and the way in.
-// Shown once: the flag is saved in the store, the guard sends the user here until it is set.
 export function OnboardingPage() {
   const navigate = useNavigate();
   const complete = useAppStore((state) => state.actions.onboarding.complete);
   const completed = useAppStore((state) => state.onboarding.completed);
   const hasProfile = useAppStore((state) => state.profile !== null);
 
-  // Someone who already has a profile has nothing to do on the greeting (a saved link, a reload).
   if (completed && hasProfile) return <Navigate to="/" replace />;
 
   const start = () => {
@@ -52,7 +49,6 @@ export function OnboardingPage() {
         <Button fullWidth onClick={start}>
           {t('onboarding.begin')}
         </Button>
-        {/* Opens the login screen with a local account (decision 2026-11-26). */}
         <Button fullWidth variant="secondary" onClick={() => navigate('/login')}>
           {`${t('onboarding.loginQuestion')} ${t('onboarding.loginAction')}`}
         </Button>

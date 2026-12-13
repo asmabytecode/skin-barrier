@@ -4,14 +4,10 @@ import { DEFAULT_INCI_CONFIG } from '../config';
 import type { InciContent } from '../inci';
 import { prepareComposition } from './composition';
 
-// Editing the composition on the review screen. Every function returns a new list and
-// numbers the positions again from 1, so the position is always the place in the list.
-
 function renumber(items: readonly ParsedIngredient[]): ParsedIngredient[] {
   return items.map((item, index) => ({ ...item, position: index + 1 }));
 }
 
-/** The user confirms a "possible match": from now on it counts as a recognised position. */
 export function confirmPosition(
   items: readonly ParsedIngredient[],
   position: number,
@@ -30,7 +26,6 @@ export function removePosition(
   return renumber(items.filter((item) => item.position !== position));
 }
 
-/** The position is replaced by what the new text gives (it may be several positions, or none). */
 export function replacePosition(
   items: readonly ParsedIngredient[],
   position: number,
@@ -48,7 +43,6 @@ export function replacePosition(
   return renumber(result);
 }
 
-/** Adds the positions of a text to the end. A name that is already in the list is not repeated. */
 export function appendText(
   items: readonly ParsedIngredient[],
   text: string,
@@ -63,7 +57,6 @@ export function appendText(
   return renumber([...items, ...fresh]);
 }
 
-/** The raw text of the composition, as the label order, for the product record. */
 export function compositionText(items: readonly ParsedIngredient[]): string {
   return items.map((item) => item.raw).join(', ');
 }

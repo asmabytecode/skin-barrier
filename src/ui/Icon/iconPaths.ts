@@ -1,6 +1,3 @@
-// The 19 icons of the design system, exported from Figma ("Skinread · Плакат", page "Компоненти",
-// components "Іконка/…"). 24 x 24 grid, stroke 2.2, round caps and joins. Geometry only:
-// the color is currentColor. Do not edit by hand; export again instead.
 export const ICON_PATHS = {
   diary: [
     'M7.5 5H16.5C18.1569 5 19.5 6.34315 19.5 8V17C19.5 18.6569 18.1569 20 16.5 20H7.5C5.84315 20 4.5 18.6569 4.5 17V8C4.5 6.34315 5.84315 5 7.5 5Z',

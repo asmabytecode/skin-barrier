@@ -11,25 +11,18 @@ import styles from './TestPage.module.css';
 
 const RESULT = '/test/result';
 
-/** "1" -> "01", as in the Figma counter "Питання 01 / 10". */
 const pad = (value: number) => String(value).padStart(2, '0');
 
-// Figma 03 and 04: the header, the question counter with the segmented progress, then the question.
-// `/test?only=<question ids separated by commas>` asks just those questions ("Change" on the profile).
 export function TestPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const only = params.get('only');
   const scope = useMemo(() => (only ? only.split(',').filter(Boolean) : null), [only]);
   const flow = useTestFlow(scope);
-  // With a saved profile the test was opened from inside the app (retake, «Змінити»): leave to
-  // the screen it was opened from. The very first test has nothing behind it: leave to the diary.
   const hasProfile = useAppStore((state) => state.profile !== null);
   const goBack = useBack(only ? '/profile' : '/');
 
   if (flow.finished) {
-    // The analysis screen (Figma 06) is a short pause while the profile is put together.
-    // Without animation (reduced motion) it is skipped.
     return canAnimate() ? (
       <AnalysisLoader onDone={() => navigate(RESULT, { replace: true })} />
     ) : (

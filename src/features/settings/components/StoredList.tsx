@@ -3,7 +3,6 @@ import type { PersistedState } from '@/types';
 import { summarizeData } from '../utils/dataCategories';
 import styles from '../styles/settings.module.css';
 
-// "What is stored", in plain words, with how much of each. Only numbers, never the data itself.
 export function StoredList({
   data,
   photoCount,

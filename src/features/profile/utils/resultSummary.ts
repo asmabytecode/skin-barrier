@@ -1,10 +1,6 @@
 import type { TextBlockRef } from '@/logic/profile';
 import type { SkinRecommendation } from '@/schemas';
 
-/**
- * "Жирна або схильна до жирності" -> ["Жирна", "або схильна до жирності"] for the big title of
- * the result (Figma "result"). Names without " або " or " / " stay whole.
- */
 export function splitTypeName(name: string): [string, string | null] {
   for (const separator of [' або ', ' / ']) {
     const at = name.indexOf(separator);
@@ -16,7 +12,6 @@ export function splitTypeName(name: string): [string, string | null] {
   return [name, null];
 }
 
-/** The recommendations that belong to the type and conditions of the result, in that order. */
 export function recommendationsFor(
   blocks: readonly TextBlockRef[],
   recommendations: readonly SkinRecommendation[],
@@ -34,10 +29,6 @@ export function recommendationsFor(
   return found;
 }
 
-/**
- * Chip labels "look for in the composition", without repeats. A label tied to a reaction group
- * the person reacts to is left out, and so are retinoids for a person under 18.
- */
 export function lookForChips(
   recommendations: readonly SkinRecommendation[],
   reactions: readonly string[],
@@ -56,17 +47,10 @@ export function lookForChips(
   return labels;
 }
 
-/** Letters and digits only, lower case: "SLS / SLES" and "(SLS/SLES)" compare as the same. */
 function squash(label: string): string {
   return label.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 }
 
-/**
- * Chip labels "avoid for now": the person's own restrictions first (one chip per component group,
- * even when it is both a reaction and an avoided component), then the content. A content label
- * that says the same as a chip already there ("Ефірні олії" next to "Ефірні олії й
- * ароматизатори", "SLS / SLES" next to "Сульфати (SLS/SLES)") is left out.
- */
 export function avoidChips(
   restrictions: readonly string[],
   recommendations: readonly SkinRecommendation[],
@@ -82,7 +66,6 @@ export function avoidChips(
   return labels;
 }
 
-/** Ukrainian plural form for a count: 1 крок, 2 кроки, 5 кроків. */
 export function pluralForm(count: number): 'one' | 'few' | 'many' {
   const lastTwo = count % 100;
   const last = count % 10;

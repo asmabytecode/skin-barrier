@@ -17,8 +17,6 @@ import {
   toBase64,
 } from './testKit.js';
 
-// Contract tests (docs/architecture/API.md): one per code of the table, all without a real AI call.
-
 async function errorOf(response: Response) {
   const parsed = apiErrorSchema.safeParse(await response.json());
   if (!parsed.success) throw new Error('the body is not an error body');

@@ -46,8 +46,8 @@ describe('coverage', () => {
 
   it('allows an unknown ratio up to the limit and not above it', () => {
     const items = [1, 2, 3].map((n) => matched(n));
-    expect(coverage(items, [unknown(4), unknown(5)]).isSufficient).toBe(true); // 2 / 5 = 0.4
-    expect(coverage([matched(1), matched(2)], [3, 4, 5].map(unknown)).isSufficient).toBe(false); // 0.6
+    expect(coverage(items, [unknown(4), unknown(5)]).isSufficient).toBe(true);
+    expect(coverage([matched(1), matched(2)], [3, 4, 5].map(unknown)).isSufficient).toBe(false);
   });
 
   it('does not count a fuzzy match that waits for a confirmation', () => {

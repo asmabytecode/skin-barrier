@@ -1,4 +1,3 @@
-/* The scanner screens in the poster style (Figma section 03). */
 .page {
   display: flex;
   flex-direction: column;
@@ -104,7 +103,6 @@
   border-bottom: 0;
 }
 
-/* photo */
 .viewfinder {
   position: relative;
   display: flex;
@@ -269,7 +267,6 @@
   cursor: pointer;
 }
 
-/* result */
 .stamp {
   display: flex;
   padding: var(--space-2) 0;
@@ -401,7 +398,6 @@
   width: 60%;
 }
 
-/* the live camera fills the frame: what is seen is what gets read */
 .video {
   position: absolute;
   inset: 0;

@@ -39,7 +39,6 @@ const PRODUCT = productOf('p-1', 'Calm cream', 'Aqua, Glycerin, Panthenol, Allan
 const open = (path: string, options: Parameters<typeof renderApp>[1] = {}) =>
   renderApp(path, { persona: PERSONAS.T2, now: APP_NOW, ...options });
 
-/** What the last "download" got: the file name and the text. */
 function lastDownload(): { name: string; text: string; mime: string | undefined } {
   const call = vi.mocked(downloadTextFile).mock.calls.at(-1);
   if (!call) throw new Error('nothing was downloaded');
@@ -55,7 +54,6 @@ function choose(file: File) {
   fireEvent.change(input, { target: { files: [file] } });
 }
 
-/** A valid export file of the given state, as the app itself writes it. */
 function exportText(): string {
   fireEvent.click(screen.getByRole('button', { name: t('settings.exportButton') }));
   return lastDownload().text;
@@ -182,7 +180,6 @@ describe('import: a good file', () => {
     const text = exportText();
     cleanup();
 
-    // another device: nothing there yet
     const { store } = open('/profile/settings/data', { persona: null });
     await screen.findByRole('button', { name: t('settings.exportButton') });
     choose(jsonFile(text));
@@ -282,7 +279,6 @@ describe('import: the photo consent is never changed silently', () => {
     const { store } = open('/profile/settings/data', { settings: { consents: granted } });
     await screen.findByRole('button', { name: t('settings.exportButton') });
     choose(jsonFile(text));
-    // the file differs, so the question comes; the answer "no tick" keeps the device as it is
     await screen.findByRole('checkbox', { name: t('settings.importConsentCheck') });
     fireEvent.click(screen.getByRole('button', { name: t('settings.importConfirm') }));
     expect(store.getState().settings.consents.photoToAi.granted).toBe(true);
@@ -494,7 +490,6 @@ describe('deleting', () => {
     expect(state.journal).toEqual([]);
     expect(state.routine).toEqual([]);
     expect(state.settings.cycleTrackingVisible).toBe(false);
-    // the app stays open (no new welcome screens), so a copy can be restored right here
     expect(state.onboarding.completed).toBe(true);
     expect(screen.getByRole('heading', { name: t('settings.dataTitle') })).toBeInTheDocument();
   });
@@ -519,7 +514,6 @@ describe('the whole way: export, "Delete all", import: everything is back and id
     expect(store.getState().journal).toEqual([]);
     expect(store.getState().profile).toBeNull();
 
-    // the app starts over from the welcome screen; the copy is restored from the settings
     await waitFor(() => expect(router.state.location.pathname).toBe('/onboarding'));
     await act(() => router.navigate('/profile/settings/data'));
     await screen.findByRole('button', { name: t('settings.exportButton') });

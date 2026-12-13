@@ -10,22 +10,15 @@ import type {
 } from '../ports';
 import type { ImageDeps } from '../image';
 
-// Everything that touches the outside world, in one object.
-// Built in app/compositionRoot.ts, replaced by fakes in tests.
 export type Services = {
   readonly storage: StorageAdapter;
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly logger: Logger;
-  /** Content after CONTENT_POLICY is applied. */
   readonly content: ContentProvider;
-  /** Photo of a label -> text of the composition (needs the server function). */
   readonly labelReader: LabelReader;
-  /** How a picked photo is opened and shrunk (the browser's canvas; a fake in tests). */
   readonly imageDeps: ImageDeps;
-  /** Photos the user chose to keep on this device. */
   readonly photos: PhotoStore;
-  /** Switches that come from the build settings (VITE_FEATURE_*). */
   readonly features: { readonly photoScan: boolean };
 };
 

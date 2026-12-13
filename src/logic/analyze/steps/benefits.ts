@@ -2,9 +2,6 @@ import { goalSchema } from '@/schemas';
 import type { Benefit, Goal, Ingredient, ParsedIngredient } from '@/types';
 import { isRecognized } from '../types';
 
-// Step 7. Potential benefits: an ingredient card says it `supports` a goal and the profile has
-// that goal. Content only, confirmed matches only, and never a promise of a result.
-
 export function benefits(
   items: readonly ParsedIngredient[],
   goals: readonly Goal[],

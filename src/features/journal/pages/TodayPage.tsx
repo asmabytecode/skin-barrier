@@ -28,9 +28,6 @@ const MARK_KEYS = {
   none: 'diary.markNone',
 } as const;
 
-// Figma 09 «Сьогодні»: the week strip, the morning (opened first, author's rule 2026-12-07) or the evening,
-// the steps with check boxes saved at once, and «Як шкіра сьогодні?». A tap on a row opens the
-// step sheet (13); the pencil opens the routine editor (12), the calendar icon the month (10).
 export function TodayPage() {
   const navigate = useNavigate();
   const diary = useDiary();
@@ -87,8 +84,6 @@ export function TodayPage() {
   const seeDoctor = diary.analysis.mode === 'see_doctor' || diary.analysis.mode === 'emergency';
   const showSkin = skinOpen;
 
-  // one "save" for the steps and the skin card: it confirms what is already written down,
-  // and "saved" lasts until something changes
   const marked = entry !== null || diary.logs.some((log) => log.date === today);
   const snapshot = JSON.stringify([entry, diary.logs.filter((log) => log.date === today)]);
   const saved = marked && confirmed === snapshot;

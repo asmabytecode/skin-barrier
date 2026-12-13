@@ -84,7 +84,6 @@ describe('buildBaseRoutine: personas', () => {
     const { am, pm } = routineOf(PERSONAS.T6);
     const all = [...am.steps, ...pm.steps];
     expect(all.some((step) => step.contentId === 'opt-anti-age')).toBe(false);
-    // the other goal still works: the breakouts step is offered
     expect(all.some((step) => step.contentId === 'opt-breakouts')).toBe(true);
   });
 

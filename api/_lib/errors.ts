@@ -1,8 +1,5 @@
 import type { ApiErrorBody, ApiErrorCode } from '../../src/schemas/api.js';
 
-// One place for error codes, HTTP statuses and the texts. The texts are general on purpose:
-// no stack, no detail of the implementation, nothing from the request.
-
 export const STATUS: Readonly<Record<ApiErrorCode, number>> = {
   BAD_REQUEST: 400,
   METHOD_NOT_ALLOWED: 405,
@@ -31,7 +28,6 @@ const MESSAGES: Readonly<Record<ApiErrorCode, string>> = {
   TIMEOUT: 'Сервіс відповідає надто довго.',
 };
 
-/** A failure that is meant to be sent to the client. */
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
   readonly retryAfterSeconds: number | undefined;
@@ -44,7 +40,6 @@ export class ApiError extends Error {
   }
 }
 
-// Headers of every answer, success or error.
 const BASE_HEADERS: Readonly<Record<string, string>> = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store',

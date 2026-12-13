@@ -23,8 +23,6 @@ if (!container) {
 
 const env = parseEnv(import.meta.env);
 if (!env.ok) {
-  // Misconfigured environment: show a plain message instead of a blank screen.
-  // Only variable names are logged, never values.
   createConsoleLogger('error').error('Invalid environment variables', {
     variables: env.error.variables.join(','),
   });
@@ -37,10 +35,8 @@ if (!env.ok) {
   if (!content.ok) {
     const message = describeContentError(content.error);
     if (import.meta.env.DEV) {
-      // The developer must see exactly which file and field is broken.
       throw new Error(message);
     }
-    // Production: a plain message for the user; the file and field go to the log only.
     createConsoleLogger('error').error('Content failed validation', {
       file: content.error.file,
       path: content.error.path,
@@ -49,8 +45,6 @@ if (!env.ok) {
   } else {
     const { services, store } = createComposition(env.value, content.value);
     const updates = createUpdateNotifier();
-    // The service worker exists only in the production build (it would hide changes in dev).
-    // A new version is never applied silently: the person decides in the banner.
     if (import.meta.env.PROD) {
       const updateServiceWorker = registerSW({
         onNeedRefresh() {

@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { TestAnswers } from '@/types';
 import { deriveSkin } from '../deriveSkin';
 
-// Synthetic answers only: the tests check ids and structure, not the wording of any content.
-
 const answers = (extra: TestAnswers): TestAnswers => ({
   q_after_wash: 'comfortable',
   q_pores: 'barely_visible',
@@ -45,13 +43,11 @@ describe('deriveSkin: the type', () => {
   });
 
   it('answers that contradict each other give "unsure" with a conflict', () => {
-    // shiny all over, but flaking often: oily and dry at once
     expect(
       deriveSkin(
         answers({ q_after_wash: 'all_shiny', q_pores: 'most_of_face', q_flaking: 'often' }),
       ),
     ).toMatchObject({ baseType: 'unsure', typeConflict: true });
-    // shiny all over, but pores not visible: no rule fits
     expect(deriveSkin(answers({ q_after_wash: 'all_shiny' }))).toMatchObject({
       baseType: 'unsure',
       typeConflict: true,

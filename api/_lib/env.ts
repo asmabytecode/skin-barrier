@@ -1,15 +1,9 @@
-// Settings of the server function, read from environment variables (set in the host, never in
-// the code or the repository). Missing or broken numbers fall back to safe defaults.
-
 export type ServerEnv = {
-  /** null: the key is not set, so the recognition is "unavailable" (the app still works). */
   readonly apiKey: string | null;
-  /** null: no model is named, so the recognition is "unavailable". */
   readonly model: string | null;
   readonly allowedOrigins: readonly string[];
   readonly perHourLimit: number;
   readonly dailyLimit: number;
-  /** How long the function waits for the model. Shorter than the client's 20 s. */
   readonly modelTimeoutMs: number;
 };
 

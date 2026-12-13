@@ -4,8 +4,6 @@ import conditions from '../data/conditions.json';
 import safetyMessages from '../data/safety-messages.json';
 import skinTypes from '../data/skin-types.json';
 
-// The records for the profile (stage 4). Names are from the spec (section 10); descriptions
-// come only from the author's Figma texts (node 23:460) and say so in the source.
 const FIGMA = 'Figma skin_read';
 
 describe('skin types', () => {
@@ -39,7 +37,6 @@ describe('conditions', () => {
       if (item.description !== null) expect(item.source).toContain(FIGMA);
       expect(item.reviewStatus).toBe('draft');
     }
-    // Figma has no text for the combination skin: it stays empty
     const combination = conditions.items.find((item) => item.condition === 'combination');
     expect(combination?.description).toBeNull();
   });

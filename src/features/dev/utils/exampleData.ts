@@ -1,7 +1,5 @@
 import type { PersistedState } from '@/schemas';
 
-// Technical sample data for checking that saving works. It is NOT cosmetology content:
-// names are obviously fake, and nothing here is shown outside /dev/state.
 export function createExampleData(base: PersistedState, nowIso: string): PersistedState {
   return {
     ...base,

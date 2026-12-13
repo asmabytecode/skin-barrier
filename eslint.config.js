@@ -3,12 +3,6 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
-// ---------------------------------------------------------------------------
-// Architecture boundaries (docs/architecture/ARCHITECTURE.md, section 2) are enforced with the built-in
-// `no-restricted-imports` rule: no extra plugin, works with ESLint 9 flat config.
-// Cross-layer imports must use the `@/` alias (src/), so they can be recognised by name.
-// ---------------------------------------------------------------------------
-
 const LAYERS = [
   'app',
   'features',
@@ -22,7 +16,6 @@ const LAYERS = [
   'types',
 ];
 
-// Which layers each layer may import (through the alias). `app` may import everything.
 const ALLOWED = {
   schemas: [],
   types: ['schemas'],
@@ -35,17 +28,14 @@ const ALLOWED = {
   features: ['logic', 'store', 'content', 'lib', 'ui', 'i18n', 'schemas', 'types'],
 };
 
-// Layers that may import only some files of `lib`.
 const PARTIAL_LIB = {
   logic: ['result'],
   store: ['ports', 'result'],
 };
 
-// Third-party packages that must not appear in pure layers.
 const IMPURE_PACKAGES = ['react', 'react-dom', 'react-router-dom', 'zustand', 'idb-keyval'];
 const PURE_LAYERS = ['schemas', 'types', 'logic', 'i18n'];
 
-// Rule for everyone: no deep imports into another module, no long relative paths.
 const COMMON_PATTERNS = [
   ...['features', 'logic', 'ui', 'store', 'content', 'lib', 'schemas', 'types', 'i18n'].map(
     (layer) => ({
@@ -65,7 +55,6 @@ function importRule(layer, { testFiles = false } = {}) {
   const partial = PARTIAL_LIB[layer];
   if (partial) allowed.add('lib');
 
-  // Tests sit one folder deeper (__tests__), so their way to a sibling module is ../../x.
   const patterns = COMMON_PATTERNS.filter((p) => !(testFiles && p.group[0] === '../../*'));
 
   for (const other of LAYERS) {
@@ -103,9 +92,7 @@ export default tseslint.config(
     plugins: { react, 'react-hooks': reactHooks },
     settings: { react: { version: 'detect' } },
     rules: {
-      // Security: user, ingredient, AI and content text is rendered as text only.
       'react/no-danger': 'error',
-      // stage 14: a javascript: address in a link would run code; React only warns about it
       'react/jsx-no-script-url': 'error',
       'no-eval': 'error',
       'no-implied-eval': 'error',
@@ -116,26 +103,21 @@ export default tseslint.config(
     },
   },
 
-  // Accessibility.
   { files: ['**/*.tsx'], ...jsxA11y.flatConfigs.recommended },
 
-  // Common import rules for all of src (also covers src/main.tsx and src/test).
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': ['error', { patterns: COMMON_PATTERNS }] },
   },
-  // Per-layer rules (each block repeats the common patterns, rule options are not merged).
   ...LAYERS.filter((layer) => layer !== 'app').map((layer) => ({
     files: [`src/${layer}/**/*.{ts,tsx}`],
     rules: importRule(layer),
   })),
-  // Tests (src/<layer>/**/__tests__): the same layer rules, but ../../module is allowed.
   ...LAYERS.filter((layer) => layer !== 'app').map((layer) => ({
     files: [`src/${layer}/**/__tests__/**/*.{ts,tsx}`],
     rules: importRule(layer, { testFiles: true }),
   })),
 
-  // Server functions (api/): own code, only the shared contract of src/schemas/api may be imported.
   {
     files: ['api/**/*.ts'],
     rules: {
@@ -148,7 +130,6 @@ export default tseslint.config(
               message: 'У api/ немає аліасу @/. Спільний контракт: ../../src/schemas/api.js.',
             },
             {
-              // a regex, because a negated group does not work for relative paths
               regex: '^(\\.\\./)+src/(?!schemas/api\\.js$)',
               message: 'З src можна імпортувати лише контракт ../../src/schemas/api.js.',
             },
@@ -171,7 +152,6 @@ export default tseslint.config(
     },
   },
 
-  // logic must be pure and deterministic: no DOM, network, clock or randomness.
   {
     files: ['src/logic/**/*.ts'],
     ignores: ['**/*.test.ts'],
@@ -207,7 +187,6 @@ export default tseslint.config(
     },
   },
 
-  // i18n: no bare strings in JSX (tests are exempt).
   {
     files: ['src/**/*.tsx'],
     ignores: ['**/*.test.tsx', 'src/test/**'],

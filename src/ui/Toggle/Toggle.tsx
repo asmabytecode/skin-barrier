@@ -8,8 +8,6 @@ type Props = {
   description?: string;
 };
 
-// A switch (Figma "Перемикач"): role=switch on a real button, the knob moves to the right and
-// the track turns eucalyptus when it is on.
 export function Toggle({ label, checked, onChange, description }: Props) {
   const id = useId();
   return (

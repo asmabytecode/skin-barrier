@@ -15,7 +15,6 @@ import {
 } from '@/schemas';
 import type { ContentBundle } from '@/schemas';
 
-// Registry of content files. Every container file looks like { "items": [ ... ] }.
 export const CONTENT_FILES = [
   { file: 'questionnaire.json', key: 'questionnaire', schema: questionSchema },
   { file: 'skin-types.json', key: 'skinTypes', schema: skinTypeInfoSchema },
@@ -35,5 +34,4 @@ export const CONTENT_FILES = [
   { file: 'chip-categories.json', key: 'chipCategories', schema: chipCategorySchema },
 ] as const satisfies readonly { file: string; key: keyof ContentBundle; schema: unknown }[];
 
-// Files with a single record (not a container). Counted by the audit, not part of the bundle.
 export const SINGLE_RECORD_FILES = [{ file: 'disclaimer.json', schema: disclaimerSchema }] as const;

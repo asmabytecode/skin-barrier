@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { LIMITS, idSchema, isoDateSchema } from './common';
 import { feelingSchema, intensitySchema, journalCyclePeriodSchema } from './enums';
 
-// Every field is optional: an entry with a single filled field is valid.
 export const symptomsSchema = z.object({
   dryness: intensitySchema.optional(),
   oiliness: intensitySchema.optional(),

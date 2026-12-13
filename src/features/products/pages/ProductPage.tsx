@@ -38,7 +38,6 @@ export function ProductPage() {
   return <Card product={product} />;
 }
 
-// A label often writes names in capitals; short codes (PEG-7, EDTA) stay as they are.
 const readable = (raw: string) =>
   raw === raw.toUpperCase()
     ? raw.replace(/[^\s/()-]{4,}/g, (word) =>
@@ -48,8 +47,6 @@ const readable = (raw: string) =>
 
 const dateOf = (iso: string) => new Date(iso).toLocaleDateString('uk-UA');
 
-// The card of a product: what is known about it (and what is not), the reaction button, and
-// the way to check it. Nothing is invented: with no composition the card says so.
 function Card({ product }: { product: Product }) {
   const goBack = useBack('/care/products');
   const { content, clock } = useServices();
@@ -74,7 +71,6 @@ function Card({ product }: { product: Product }) {
       const next = detachProduct(entry, product.id);
       if (next !== entry) actions.routine.update(entry.id, { steps: next.steps });
     }
-    // the card no longer says when the product is used
     actions.products.update(product.id, { slot: undefined, frequency: undefined });
   };
   const lastScan = scans
@@ -100,7 +96,6 @@ function Card({ product }: { product: Product }) {
     const result = markReaction(profile, product, chosen, new Date(clock.now()).toISOString());
     actions.profile.set(result.profile);
     actions.products.update(product.id, { userReactions: result.product.userReactions });
-    // the routine was built for the old profile: marking an ingredient does not make it stale
     if (
       careSetup.builtForRevision === profile.revision &&
       result.profile.revision !== profile.revision
@@ -183,7 +178,6 @@ function Card({ product }: { product: Product }) {
             <ol className={styles.composition}>
               {product.ingredients.map((item) => {
                 const title = item.ingredientId ? name(item.ingredientId) : readable(item.raw);
-                // every row looks the same: it opens the explanation, a mark sits under it
                 return (
                   <li key={item.position}>
                     <button
@@ -237,7 +231,6 @@ function Card({ product }: { product: Product }) {
       {done ? <p role="status">{t('products.reactionDone')}</p> : null}
 
       <div className={styles.actions}>
-        {/* one button in one place, with two states */}
         {inRoutine ? (
           <Button variant="secondary" onClick={removeFromRoutine}>
             {t('products.removeFromRoutine')}
@@ -268,7 +261,6 @@ function Card({ product }: { product: Product }) {
           ingredient={bundle.ingredients.find((entry) => entry.id === opened.id) ?? null}
           fallbackName={opened.title}
           matchLabel={null}
-          // "for you" is said only when the product was checked for this profile
           personal={
             lastScan
               ? lastScan.warnings.some(

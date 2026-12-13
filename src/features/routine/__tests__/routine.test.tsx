@@ -22,7 +22,7 @@ import {
 import { TestProviders } from '@/test/helpers/TestProviders';
 import { CarePage, RoutineEditorPage } from '../index';
 
-const NOW = new Date(2026, 5, 10, 12, 0, 0).getTime(); // noon of a local day
+const NOW = new Date(2026, 5, 10, 12, 0, 0).getTime();
 const real = createRealContent('demo');
 
 const GROUP = {
@@ -34,7 +34,6 @@ const GROUP = {
   patterns: [],
 };
 
-// The real questionnaire (for the labels) with test routine records.
 function bundleWith(routineSteps: ContentBundle['routineSteps']): ContentBundle {
   return { ...real.bundle, ingredientGroups: [GROUP], routineSteps };
 }
@@ -53,7 +52,6 @@ function profileOf(answers: TestAnswers, revision = 1) {
 function savedProfile(store: Store, answers: TestAnswers, revision = 1) {
   act(() => {
     store.getState().actions.profile.set(profileOf(answers, revision));
-    // the last test is finished: its answers stay in the draft, like in the app
     store.getState().actions.testDraft.set({
       answers,
       currentQuestionId: null,
@@ -98,7 +96,6 @@ function setup(
   return { store, router };
 }
 
-/** A saved profile and the answer «Ні, збери базову рутину»: the editor opens. */
 function built(answers: TestAnswers, bundle?: ContentBundle) {
   const context = setup({ bundle, prepare: (store) => savedProfile(store, answers) });
   fireEvent.click(screen.getByRole('button', { name: new RegExp(t('careStart.none')) }));
@@ -186,7 +183,6 @@ describe('the routine editor (12)', () => {
     ).toBeInTheDocument();
     const am = store.getState().routine.find((routine) => routine.slot === 'am');
     expect(am?.steps.find((step) => step.order === 1)?.category).toBe('cleanser');
-    // the first step cannot go up
     fireEvent.keyDown(screen.getByRole('button', { name: /^Перемістити: Зволоження/ }), {
       key: 'ArrowUp',
     });

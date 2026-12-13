@@ -34,7 +34,6 @@ describe('getVisibleQuestions', () => {
       question('p', { showIf: { questionId: 'root', anyOf: ['a'] } }),
       question('c', { showIf: { questionId: 'p', anyOf: ['a'] } }),
     ];
-    // root is not even in the list, so p is hidden, and so is c
     expect(ids(getVisibleQuestions(chain, { p: 'a' }))).toEqual([]);
   });
 
@@ -46,7 +45,6 @@ describe('getVisibleQuestions', () => {
 
   it('keeps the questionnaire order', () => {
     const visible = getVisibleQuestions([effects, cycle], { q6_1_cycle: ['pre_menstrual'] });
-    // effects is listed before its parent: the parent is not known yet, so it is hidden
     expect(ids(visible)).toEqual(['q6_1_cycle']);
   });
 });

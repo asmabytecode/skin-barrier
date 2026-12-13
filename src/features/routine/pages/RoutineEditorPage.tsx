@@ -13,7 +13,6 @@ import { useCare } from '../hooks/useCare';
 import { categoryName, stepName } from '../utils/describe';
 import styles from './RoutineEditorPage.module.css';
 
-// Optional steps the person may add herself (never added automatically, CLAUDE.md principle 3).
 const OPTIONAL: readonly ProductCategory[] = ['serum', 'toner_essence'];
 
 const NOTE_KEYS: Record<RoutineNote, MessageKey> = {
@@ -21,8 +20,6 @@ const NOTE_KEYS: Record<RoutineNote, MessageKey> = {
   no_extra_steps: 'care.noteNoExtraSteps',
 };
 
-// Figma 12 «Моя рутина · редагування»: the order of the steps (drag or arrow keys), removing a
-// step, «+ Додати крок» and the optional steps, «Готово» back to the diary.
 export function RoutineEditorPage() {
   const navigate = useNavigate();
   const goBack = useBack('/');
@@ -45,7 +42,6 @@ export function RoutineEditorPage() {
   const routine = care.routines.find((item) => item.slot === slot);
   const steps = routine ? [...routine.steps].sort((a, b) => a.order - b.order) : [];
   const present = new Set(steps.map((step) => step.category));
-  // Optional steps only in the standard mode and without medical notes (CLAUDE.md, routine).
   const optionalAllowed =
     care.analysis.mode === 'standard' && care.analysis.restrictions.medicalNotes.length === 0;
   const optional = optionalAllowed

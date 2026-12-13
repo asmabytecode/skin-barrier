@@ -2,7 +2,6 @@ import { t, type MessageKey } from '@/i18n';
 import { Icon, ICON_NAMES, Logo, Pattern, type PatternKind } from '@/ui';
 import styles from './DesignPage.module.css';
 
-// Token names are code identifiers, not interface copy, so they are shown as they are.
 const COLORS: ReadonlyArray<readonly [string, string, MessageKey]> = [
   ['paper', '--color-paper', 'design.colorPaper'],
   ['ink', '--color-ink', 'design.colorInk'],
@@ -12,7 +11,6 @@ const COLORS: ReadonlyArray<readonly [string, string, MessageKey]> = [
   ['lavender', '--color-lavender', 'design.colorLavender'],
 ];
 
-// Text styles of the Figma page "Стилі"; the spec line is the style name and size.
 const TYPE: ReadonlyArray<readonly [string, string, MessageKey]> = [
   ['displayXl', 'Дисплей/XL · Sofia Sans Extra Condensed Black 84/76', 'design.sampleDisplay'],
   ['displayL', 'Дисплей/L · 56/52', 'design.sampleDisplay'],
@@ -33,9 +31,6 @@ const PATTERNS: ReadonlyArray<readonly [PatternKind, MessageKey]> = [
   ['swirl', 'design.patternSwirl'],
 ];
 
-// Review page for the design foundation «Ранковий туман»: every color with the text allowed on
-// it, the type styles, icons, patterns and the logo, so the author can compare them with Figma
-// on a phone.
 export function DesignPage() {
   return (
     <main className={styles.page}>

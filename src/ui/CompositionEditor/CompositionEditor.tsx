@@ -4,7 +4,6 @@ import { Button } from '../Button';
 import { TextInput } from '../TextInput';
 import styles from './CompositionEditor.module.css';
 
-/** What the editor needs to know about a position (the ParsedIngredient of a product fits). */
 export type EditorItem = {
   position: number;
   raw: string;
@@ -14,7 +13,6 @@ export type EditorItem = {
 
 type Props<T extends EditorItem> = {
   items: readonly T[];
-  /** The name to show for a matched position (the screen knows the content). */
   nameOf: (item: T) => string;
   onConfirm: (position: number) => void;
   onRemove: (position: number) => void;
@@ -56,9 +54,6 @@ function UnknownRow({
   );
 }
 
-// The review of a composition: what was recognised (chips in the order of the label), what is
-// only a possible match and waits for a confirmation, and what was not recognised. The user
-// can confirm, fix, delete and add. The screen decides nothing: it calls the callbacks.
 export function CompositionEditor<T extends EditorItem>({
   items,
   nameOf,

@@ -18,11 +18,9 @@ describe('migrations', () => {
     const migrated = migrate(v2, 2) as typeof v2 & { profile: { reactionIngredients: string[] } };
     expect(persistedStateSchema.safeParse(migrated).success).toBe(true);
     expect(migrated.profile.reactionIngredients).toEqual([]);
-    // the profile is the same except for the new field
     const { reactionIngredients, ...rest } = migrated.profile;
     expect(reactionIngredients).toEqual([]);
     expect(rest).toEqual(v2.profile);
-    // every other slice is untouched
     expect({ ...migrated, profile: v2.profile }).toEqual(v2);
   });
 
@@ -54,7 +52,6 @@ describe('migrations', () => {
       builtForRevision: null,
     });
     expect(state.needs).toEqual([{ id: 'need-1', done: false, dismissed: false }]);
-    // everything else is untouched
     expect(state.profile.id).toBe('profile-1');
   });
 

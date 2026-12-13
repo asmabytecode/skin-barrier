@@ -5,8 +5,6 @@ export type CameraState = 'starting' | 'live' | 'off';
 
 const hasCamera = () => typeof navigator.mediaDevices?.getUserMedia === 'function';
 
-// The live back camera. It runs only while `active`, and every track is stopped on leaving.
-// No camera or no permission gives 'off': the screen then offers the phone's own camera.
 export function useCamera(active: boolean) {
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<CameraState>(() => (hasCamera() ? 'starting' : 'off'));
@@ -31,7 +29,6 @@ export function useCamera(active: boolean) {
           element.muted = true;
           element.setAttribute('playsinline', '');
           element.srcObject = opened;
-          // refused autoplay leaves a black frame; the phone's own camera is offered then
           void element.play()?.catch(() => setState('off'));
         }
         setState('live');
@@ -44,7 +41,6 @@ export function useCamera(active: boolean) {
     };
   }, [active]);
 
-  /** The picture that is inside the frame right now. */
   const capture = useCallback((): Promise<Blob | null> => {
     const source = video.current;
     if (!source || !source.videoWidth) return Promise.resolve(null);

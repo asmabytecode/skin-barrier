@@ -10,7 +10,6 @@ export type ProfileGroupId =
 export type ProfileGroup = {
   id: ProfileGroupId;
   titleKey: MessageKey;
-  /** The questions asked again when the user presses "Change". */
   questionIds: string[];
 };
 
@@ -48,12 +47,10 @@ export const PROFILE_GROUPS: readonly ProfileGroup[] = [
   },
 ];
 
-// "Other" options show what the user wrote instead of the bare word.
 function withOtherText(label: string, id: string, text: string | undefined): string {
   return id === 'other' && text ? `${label}: ${text}` : label;
 }
 
-/** The values of one group of the profile as readable lines (texts come from the questionnaire). */
 export function groupValues(
   group: ProfileGroupId,
   profile: SkinProfile,
@@ -111,7 +108,6 @@ export function groupValues(
   }
 }
 
-/** The restrictions the algorithm found, as lines for the result screen. */
 export function restrictionValues(
   profile: SkinProfile,
   restrictions: { reactions: readonly string[]; avoid: readonly string[] },

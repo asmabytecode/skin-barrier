@@ -1,6 +1,3 @@
-// All interface strings live here. JSX must not contain bare text: use t('key').
-// Domain content (components, rules, disclaimer text) is NOT here: it lives in src/content.
-
 export const uk = {
   nav: {
     label: 'Основна навігація',
@@ -352,7 +349,6 @@ export const uk = {
     stepsMany: '{count} кроків',
     lookForTitle: 'Шукай у складі',
     avoidTitle: 'Поки уникай',
-    // short chip names of the person's own restrictions (reactions and avoided components)
     avoidChip: {
       acids: 'Кислоти AHA, BHA, PHA',
       retinoids: 'Ретиноїди',

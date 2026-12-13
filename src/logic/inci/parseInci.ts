@@ -2,24 +2,13 @@ import { DEFAULT_INCI_CONFIG, type InciConfig } from '../config';
 import { normalizeText } from './normalizeText';
 import type { ParsedItem, ParseResult, ParseWarningCode } from './types';
 
-// Splits a pasted composition into positions. Pure text work, no content needed.
-//
-// What it does (see docs/architecture/decisions.md, Stage 7):
-// - cuts the label prefix ("Ingredients:", "INCI:", "Composition:", Ukrainian and Russian "Склад:");
-// - splits on commas, semicolons, new lines and bullets; commas inside brackets do not split;
-// - drops footnotes ("*з органічного землеробства"), asterisks and the final period;
-// - "Aqua (Water)" and "Aqua/Water" give one item with two names;
-// - "Name 5%" keeps the concentration as written. It is a label claim, not a checked value.
-
 const PREFIX = /(?<![\p{L}\p{N}])(?:ingredients?|inci|composition|склад|состав)\s*:/giu;
-// 5%, 0.5 %, 0,5-2%
 const CONCENTRATION = /\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*%/u;
 const OPENERS: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };
 const CLOSERS = new Set(Object.values(OPENERS));
 
 type Pair = { open: number; close: number };
 
-/** Bracket pairs that really match. An unmatched bracket is an ordinary character. */
 function findPairs(text: string): Pair[] {
   const stack: { char: string; index: number }[] = [];
   const pairs: Pair[] = [];
@@ -38,7 +27,6 @@ function findPairs(text: string): Pair[] {
   return pairs.sort((x, y) => x.open - y.open);
 }
 
-/** The pairs that are not inside another pair. */
 function outerPairs(pairs: readonly Pair[]): Pair[] {
   const result: Pair[] = [];
   let end = -1;
@@ -59,7 +47,6 @@ function insideMask(text: string): boolean[] {
   return mask;
 }
 
-/** "0,5%": a comma between two digits is a decimal comma, not a list separator. */
 function isDecimalComma(text: string, index: number): boolean {
   return (
     text.charAt(index) === ',' &&
@@ -68,7 +55,6 @@ function isDecimalComma(text: string, index: number): boolean {
   );
 }
 
-/** Splits on delimiters that are outside brackets. */
 function splitTopLevel(text: string, delimiters: ReadonlySet<string>): string[] {
   const mask = insideMask(text);
   const parts: string[] = [];
@@ -90,7 +76,6 @@ function wordCount(text: string): number {
   return text.split(/\s+/u).filter(Boolean).length;
 }
 
-/** The first list of the text, and whether there was more than one list. */
 function pickList(text: string): { list: string; multiple: boolean } {
   const prefixes = [...text.matchAll(PREFIX)];
   const first = prefixes[0];
@@ -104,14 +89,12 @@ function pickList(text: string): { list: string; multiple: boolean } {
 const LEADING_MARKER = /^(?:\s*(?:[-–—]\s+|[•·]\s*|\*\s+))+/u;
 const FOOTNOTE_AFTER_PERIOD = /\.\s*\*/u;
 
-// `last`: a footnote started inside this piece, so the pieces after it are footnote text.
 type Cleaned =
   { kind: 'item'; raw: string; last: boolean } | { kind: 'footnote' } | { kind: 'empty' };
 
 function cleanPiece(piece: string): Cleaned {
   let text = piece.replace(LEADING_MARKER, '').trim();
   if (text === '') return { kind: 'empty' };
-  // "*text" with several words is a footnote; "*Aqua" is an ingredient with a mark
   if (text.startsWith('*') && wordCount(text) >= 2) return { kind: 'footnote' };
   const cut = text.search(FOOTNOTE_AFTER_PERIOD);
   if (cut >= 0) text = text.slice(0, cut);
@@ -123,7 +106,6 @@ function cleanPiece(piece: string): Cleaned {
   return text === '' ? { kind: 'empty' } : { kind: 'item', raw: text, last };
 }
 
-/** All names in a text: the part outside brackets split on "/", then the bracket contents. */
 function collectNames(text: string): { outside: string; names: string[] } {
   const pairs = outerPairs(findPairs(text));
   let outside = '';
@@ -177,7 +159,7 @@ export function parseInci(text: string, config: InciConfig = DEFAULT_INCI_CONFIG
   const items: ParsedItem[] = [];
   for (const piece of splitTopLevel(list, ITEM_DELIMITERS)) {
     const cleaned = cleanPiece(piece);
-    if (cleaned.kind === 'footnote') break; // everything after a footnote is footnote text
+    if (cleaned.kind === 'footnote') break;
     if (cleaned.kind === 'empty') continue;
     const item = parseItem(cleaned.raw, items.length + 1);
     if (item) items.push(item);

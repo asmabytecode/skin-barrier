@@ -8,7 +8,6 @@ type Props = {
   context: DescribeContext;
 };
 
-// A titled group of observations inside the «Чому» card (nothing is drawn when there are none).
 export function ObservationList({ title, observations, context }: Props) {
   if (observations.length === 0) return null;
   return (

@@ -1,9 +1,6 @@
 import type { CompatRef } from '@/schemas';
 import type { CompatContent, CompatContext, CompatSubject } from './types';
 
-// A subject covers itself and, for an ingredient, the groups of the ingredient.
-// An ingredient is covered by a rule about itself and by a rule about any of its groups.
-
 export function isKnown(subject: CompatSubject, content: CompatContent): boolean {
   return subject.kind === 'ingredient'
     ? content.ingredients.some((ingredient) => ingredient.id === subject.id)
@@ -21,7 +18,6 @@ export function covers(subject: CompatSubject, ref: CompatRef, content: CompatCo
   return groupsOf(subject, content).includes(ref.id);
 }
 
-/** null: unknown (the check then treats the slots as overlapping, which is the careful way). */
 export function slotsOf(subject: CompatSubject, ctx: CompatContext) {
   if (subject.slots && subject.slots.length > 0) return subject.slots;
   return ctx.slot ? [ctx.slot] : null;

@@ -7,7 +7,6 @@ import { pickPersisted, STORE_VERSION, useAppStoreApi } from '@/store';
 import { Button } from '@/ui';
 import styles from '../styles/settings.module.css';
 
-// Everything the app saves goes into one JSON file on the user's own device. Nothing is sent anywhere.
 export function ExportSection() {
   const { clock } = useServices();
   const store = useAppStoreApi();

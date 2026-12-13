@@ -9,14 +9,10 @@ type Props = {
   detail: string;
   hasProduct: boolean;
   needsChoice: boolean;
-  /** Called while dragging with -1 (one place up) or +1 (one place down). */
   onShift: (delta: -1 | 1) => void;
   onRemove: () => void;
 };
 
-// One step of the routine editor (Figma 12): a drag handle, the number, the name, the product and
-// a tag, and a cross to remove it. The handle is a button: drag it, or focus it and press the
-// up and down arrows.
 export function EditableStep({
   number,
   name,

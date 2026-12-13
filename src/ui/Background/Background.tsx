@@ -3,21 +3,14 @@ import { SWIRL_PATHS, SWIRL_VIEWBOX } from '../Pattern/patternPaths';
 import styles from './Background.module.css';
 import { WAVE_PATHS, WAVE_TILE } from './wavePaths';
 
-/**
- * plain: paper; waves: the splash screen (faint vertical waves over the whole screen);
- * swirl: the analysis screen (a big faint swirl in the middle).
- */
 export type BackgroundVariant = 'plain' | 'waves' | 'swirl';
 
 type Props = {
   variant: BackgroundVariant;
-  /** The swirl turns, the waves flow down: slowly (off with reduced motion). */
   animated?: boolean;
   children?: ReactNode;
 };
 
-// The paper of a screen with an optional faint pattern from the design (apricot 24%).
-// The patterns are decoration only, so it is hidden from screen readers.
 export function Background({ variant, animated = false, children }: Props) {
   const id = useId();
   return (

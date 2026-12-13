@@ -10,10 +10,6 @@ import {
   type IngredientGroup,
 } from '@/schemas';
 
-// Invented content and compositions for the tests of the INCI parser and the compatibility
-// engine (tests/fixtures/inci-content.json, compositions.json). It is NOT cosmetology content:
-// the real compat-rules.json has no rules until the cosmetologist gives them.
-
 const contentSchema = z.object({
   ingredients: z.array(ingredientSchema),
   ingredientGroups: z.array(ingredientGroupSchema),
@@ -40,7 +36,6 @@ const compositionsSchema = z.object({
 
 export const compositions = compositionsSchema.parse(compositionsRaw);
 
-/** A copy of the fixture content without some rules (to test "no rule"). */
 export function withoutRules(ids: readonly string[]): InciFixtureContent {
   return {
     ...inciContent,

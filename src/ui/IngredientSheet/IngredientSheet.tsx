@@ -5,7 +5,6 @@ import { Sheet } from '../Sheet';
 import { Tag } from '../Tag';
 import styles from './IngredientSheet.module.css';
 
-// The fields of a component card the sheet shows.
 type Ingredient = {
   inci: string;
   nameUk?: string | null;
@@ -16,11 +15,8 @@ type Ingredient = {
 
 type Props = {
   ingredient: Ingredient | null;
-  /** The name as the label wrote it, for a component that has no card. */
   fallbackName: string;
-  /** Said only when the match is not certain ("Можливий збіг"). */
   matchLabel: string | null;
-  /** The component is named in a personal warning; null when there was no check to say so. */
   personal: boolean | null;
   onClose: () => void;
 };
@@ -28,9 +24,6 @@ type Props = {
 const filled = (value: string | null | undefined): value is string =>
   value !== null && value !== undefined && value.trim() !== '';
 
-// Figma 20 «Компонент»: a component of the scanned product in plain words — what it is, what it
-// does in the product and what to keep in mind — and whether it touches the person's own limits.
-// The texts come from the content (written by the cosmetologist); until then the sheet says so.
 export function IngredientSheet({
   ingredient,
   fallbackName,
@@ -39,7 +32,6 @@ export function IngredientSheet({
   onClose,
 }: Props) {
   const title = ingredient?.inci ?? fallbackName;
-  // Each kind of information has its own card, so they do not read as one block of text.
   const rows = [
     { label: t('scan.plainWhat'), value: ingredient?.plainWhat, tone: 'ink' as const },
     { label: t('scan.plainPurpose'), value: ingredient?.purpose, tone: 'lavender' as const },

@@ -31,7 +31,6 @@
   color: var(--color-text-muted);
 }
 
-/* colors: each swatch shows the only text color allowed on it */
 .swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -97,7 +96,6 @@
   color: var(--color-on-lavender);
 }
 
-/* type */
 .specimens {
   display: flex;
   flex-direction: column;
@@ -184,7 +182,6 @@
   text-transform: uppercase;
 }
 
-/* icons */
 .icons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
@@ -203,7 +200,6 @@
   border-radius: var(--radius-plate);
 }
 
-/* patterns */
 .patterns {
   display: flex;
   flex-direction: column;
@@ -239,7 +235,6 @@
   background: var(--color-lavender);
 }
 
-/* logo */
 .logos {
   display: flex;
   flex-wrap: wrap;

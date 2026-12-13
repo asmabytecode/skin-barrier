@@ -4,22 +4,15 @@ import styles from './StepRow.module.css';
 
 type Props = {
   name: string;
-  /** The product or a hint under the name. */
   detail?: string;
   done: boolean;
-  /** Without it the row is read-only (a past day). */
   onToggle?: (done: boolean) => void;
-  /** Tap on the row (not on the box) opens the step. */
   onOpen?: () => void;
-  /** Accessible name of the open action ("Відкрити крок Очищення"). */
   openLabel?: string;
   tag?: ReactNode;
-  /** For a read-only row: what the box says to screen readers ("виконано" / "не виконано"). */
   stateLabel?: string;
 };
 
-// One step of the day (Figma "Рядок кроку"): a check box, the step name in Dela Gothic One,
-// the product under it and a tag on the right. The box marks the step; the rest opens it.
 export function StepRow({
   name,
   detail,

@@ -16,8 +16,6 @@ import styles from './ProfilePage.module.css';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 6;
 
-// Editing the local account: the name, the email, a new password, or removing the account.
-// Every change asks for the current password. The skin data is not touched.
 export function AccountPage() {
   const { storage } = useServices();
   const signedIn = useAppStore((state) => state.onboarding.accountEmail);
@@ -38,7 +36,6 @@ function AccountForm({ account: saved }: { account: Account }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<MessageKey | null>(null);
 
-  /** Runs `action` if the current password is right. */
   const withPassword = async (action: () => Promise<MessageKey | null>) => {
     setBusy(true);
     setMessage(null);

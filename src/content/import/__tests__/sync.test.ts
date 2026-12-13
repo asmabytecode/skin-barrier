@@ -7,9 +7,6 @@ import { parseCsv } from '../csv';
 import { buildDictionaries } from '../dictionaries';
 import { importSheets } from '../importSheets';
 
-// The cosmetologist's tables and the content files must say the same. If this fails, someone
-// changed a table without running `npm run content:import` (or changed a JSON file by hand).
-
 const root = process.cwd();
 const table = (file: string) => readFileSync(join(root, 'content', 'cosmetologist', file), 'utf8');
 const json = (file: string) =>
@@ -43,7 +40,6 @@ describe('content/cosmetologist tables', () => {
     const dict = buildDictionaries(json('questionnaire.json'), json('conditions.json'));
     expect(QUESTION_IDS.goals).toBe('q3_goals');
     expect(QUESTION_IDS.reactions).toBe('q4_reactions');
-    // the states are derived from the answers: their names come from conditions.json
     expect(dict.conditions.map((entry) => entry.id)).toContain('sensitive');
     expect(dict.goals.map((entry) => entry.id)).toContain('hydrate');
     expect(dict.reactions.map((entry) => entry.id)).not.toContain('none_noticed');

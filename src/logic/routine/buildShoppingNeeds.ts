@@ -15,14 +15,6 @@ import { personalWarnings } from './warnings';
 
 const isBase = (category: ProductCategory) => BASE_CATEGORIES.includes(category);
 
-/**
- * The list of what to look for, in four groups (the `priority` of each item):
- * base (the user starts from scratch), missing (the user has some care and lacks a base step),
- * optional (extra steps) and not_now (candidates that are not offered, with the reason).
- *
- * It recommends characteristics, never brands. Texts and components come from the content
- * record `purposeId`; the screen shows "Інформація готується" when there is none.
- */
 export function buildShoppingNeeds(
   routines: readonly Routine[],
   products: readonly Pick<Product, 'category'>[],
@@ -66,7 +58,6 @@ export function buildShoppingNeeds(
     });
   };
 
-  // 1. Steps the user still has to choose a product for.
   for (const step of steps) {
     if (step.status === 'owned' || owned.has(step.category)) continue;
     if (step.status === 'optional') {
@@ -74,12 +65,10 @@ export function buildShoppingNeeds(
     } else if (isBase(step.category)) {
       make(`need-${step.category}`, step.category, hasSomeBase ? 'missing' : 'base');
     } else {
-      // the user's own extra step
       make(`need-${step.category}`, step.category, 'optional');
     }
   }
 
-  // 2. Candidates that are not offered now, with the reason.
   const { rejected } = selectOptionalSteps(profile, analysis, content);
   const offered = new Set(steps.map((step) => step.contentId).filter(Boolean));
   for (const { info, reason } of rejected) {

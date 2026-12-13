@@ -1,14 +1,9 @@
 import { QUESTION_IDS, conditionSchema, type BaseType, type Condition } from '@/schemas';
 import type { TestAnswers } from '@/types';
 
-// The test no longer asks "which type are you?". It asks how the skin behaves and the type and
-// the states are derived here from the author's table ("Як рахується результат").
-// Pure function: the same answers always give the same type and the same states.
-
 export type DerivedSkin = {
   baseType: BaseType;
   conditions: Condition[];
-  /** True when the type is "unsure" because the answers disagree (not just "don't know"). */
   typeConflict: boolean;
 };
 
@@ -30,7 +25,6 @@ function deriveType(answers: TestAnswers): { baseType: BaseType; conflict: boole
   const pores = first(answers, QUESTION_IDS.pores);
   const flaking = first(answers, QUESTION_IDS.flaking);
 
-  // Missing answers or "don't know" in questions 3-4: the type is not defined, no conflict.
   if (afterWash === null || afterWash === 'unsure') return { baseType: 'unsure', conflict: false };
   if (pores === null || pores === 'unsure') return { baseType: 'unsure', conflict: false };
 
@@ -41,7 +35,6 @@ function deriveType(answers: TestAnswers): { baseType: BaseType; conflict: boole
 
   const matches = [oily, dry, normal].filter(Boolean).length;
   if (matches === 1) return { baseType: oily ? 'oily' : dry ? 'dry' : 'normal', conflict: false };
-  // No rule fits, or two rules fit: the answers contradict each other.
   return { baseType: 'unsure', conflict: true };
 }
 
@@ -61,7 +54,6 @@ function deriveConditions(answers: TestAnswers): Condition[] {
   }
   if (noticed.includes('breakouts') || noticed.includes('comedones')) found.add('breakouts');
   if (noticed.includes('pigmentation')) found.add('pigmentation');
-  // No anti-age states for people under 18.
   if (noticed.includes('aging') && !minor) found.add('aging_signs');
   if (newProduct === 'no_reaction' && noticed.includes('nothing')) found.add('stable');
 

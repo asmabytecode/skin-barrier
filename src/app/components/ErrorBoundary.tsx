@@ -12,8 +12,6 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true };
   }
 
-  // No componentDidCatch on purpose: nothing is logged, so no user data can leak into logs.
-
   private reset = () => {
     this.setState({ hasError: false });
   };

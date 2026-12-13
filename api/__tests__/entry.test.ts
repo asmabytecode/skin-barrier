@@ -3,9 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DELETE, GET, OPTIONS, PATCH, POST, PUT } from '../analyze-label.js';
 import { ORIGIN, photoBody, requestFor } from '../_lib/__tests__/testKit.js';
 
-// The file the host runs: the real wiring over the environment variables. No key is set, so
-// the AI is never reached; the answers prove that the parts are connected in the right order.
-
 afterEach(() => {
   vi.unstubAllEnvs();
 });

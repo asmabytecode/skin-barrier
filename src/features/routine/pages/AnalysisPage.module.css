@@ -2,7 +2,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  /* the layout already pads the page */
+
   padding: 0;
 }
 

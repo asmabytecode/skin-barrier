@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { normalizeName } from '@/content/audit';
 import { normalizeText } from '@/logic/inci';
 
-// The content audit and the search must compare names the same way. The two functions are
-// separate copies because the content layer may not import logic.
 describe('normalizeName (content audit) and normalizeText (search)', () => {
   const samples = [
     'NIACINAMIDE',

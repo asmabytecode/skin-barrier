@@ -1,7 +1,3 @@
-// Stable ids of the questionnaire questions (src/content/data/questionnaire.json).
-// The ids do not say the order: the order is the order of the items in the JSON.
-// The type and the states of the skin are not asked directly: they are derived from the
-// answers afterWash ... noticed (see src/logic/profile/deriveSkin.ts).
 export const QUESTION_IDS = {
   ageBand: 'q10_age_band',
   sex: 'q6_sex',

@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useServices } from './ServicesContext';
 
-/**
- * The photo of a product that was kept on this device (see PhotoStore), as an address an image
- * can show. `url` is null when there is no photo (or none can be read). The address is freed
- * when the screen goes away. `save` and `remove` write to and delete from the device.
- */
 export function usePhoto(productId: string): {
   url: string | null;
-  /** False when the device could not keep the photo. */
   save: (photo: Blob) => Promise<boolean>;
   remove: () => Promise<void>;
 } {
@@ -37,7 +31,6 @@ export function usePhoto(productId: string): {
 
   const remove = useCallback(async () => {
     const result = await photos.remove(productId);
-    // if the photo could not be deleted, it stays on the screen: it is still on the device
     if (!result.ok) return;
     release();
     setUrl(null);

@@ -3,18 +3,8 @@ import { normalizeIngredients, parseInci, type InciContent, type ProfileAnalysis
 import { groupsForReaction } from '../groupMap';
 import { isPossible, newDraft, type Draft } from '../types';
 
-// Step 2. Personal restrictions: what the person has told us they react to.
-//
-// Three sources, in this order (the screen keeps the order):
-//   1. the reaction groups of the test ("acids"): through the group table (groupMap);
-//   2. ingredients the person marked on a product card (profile.reactionIngredients);
-//   3. the free text of "Other": looked up by name (exact and alias matches only).
-// A match on an unconfirmed fuzzy position is still reported, but as a "possible" one: the
-// careful direction. Medical notes are not restrictions: they only give a neutral note.
-
 type Hit = { ids: string[]; groups: string[]; possible: boolean };
 
-/** The positions that belong to any of the groups. Confirmed hits hide the possible ones. */
 export function hitsInGroups(
   items: readonly ParsedIngredient[],
   groups: readonly string[],
@@ -74,7 +64,6 @@ function byIngredients(items: readonly ParsedIngredient[], marked: readonly stri
   return drafts;
 }
 
-/** Ingredients named in the free text of "Other". Fuzzy and pattern matches are not trusted here. */
 export function ingredientsOfText(text: string | undefined, content: InciContent): string[] {
   if (!text || text.trim() === '') return [];
   const { matched } = normalizeIngredients(parseInci(text).items, content);
@@ -123,7 +112,6 @@ export function personalRestrictions(
   return [...fromGroups, ...fromIngredients, ...fromText];
 }
 
-/** Medical notes: a neutral "talk to a doctor". It never says which ingredient is a problem. */
 export function doctorNotes(analysis: Pick<ProfileAnalysis, 'restrictions'>): Draft[] {
   return analysis.restrictions.medicalNotes.map((note) =>
     newDraft({ kind: 'doctor_note', key: note }),

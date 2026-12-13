@@ -7,14 +7,12 @@ type Props = {
   onChange: (value: string) => void;
   maxLength: number;
   hint?: string;
-  /** Shown under the field instead of the hint; marks the field as invalid. */
   error?: string;
   type?: 'text' | 'email' | 'password';
   autoComplete?: string;
   placeholder?: string;
 };
 
-// A one-line text field with a visible label (at least 44 px high, like the buttons).
 export function TextInput({
   label,
   value,

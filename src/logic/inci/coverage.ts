@@ -1,8 +1,6 @@
 import { DEFAULT_INCI_CONFIG, type InciConfig } from '../config';
 import type { Coverage, MatchedItem, UnknownItem } from './types';
 
-// How much of the composition we understood. A fuzzy match that waits for a confirmation
-// does not count as recognized, and an unknown position always counts against the ratio.
 export function coverage(
   matched: readonly MatchedItem[],
   unknown: readonly UnknownItem[],

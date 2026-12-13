@@ -3,9 +3,6 @@ import { CONTENT_FILES, SINGLE_RECORD_FILES } from './files';
 import { parseContentFiles } from './loader';
 import { normalizeName } from './normalizeName';
 
-// Pure functions of the content audit. The script scripts/content/audit.ts only reads files,
-// prints the report, writes CONTENT_TODO.md and sets the exit code.
-
 export type StatusCounts = Record<ReviewStatus, number>;
 
 export type NonVerifiedRecord = { id: string; status: ReviewStatus };
@@ -20,13 +17,11 @@ export type FileAudit = {
 export type AuditReport = {
   files: FileAudit[];
   totals: StatusCounts;
-  /** Schema errors, duplicate ids, duplicate aliases, dangling references. */
   errors: string[];
 };
 
 const emptyCounts = (): StatusCounts => ({ placeholder: 0, draft: 0, verified: 0 });
 
-// normalizeName lives in its own file so the table import (content/import) can use it without zod.
 export { normalizeName };
 
 const DENATURED_ALCOHOL_GROUP = 'alcohol_denat';
@@ -67,7 +62,6 @@ export function auditContent(raw: Readonly<Record<string, unknown>>): AuditRepor
       files.push(auditRecords(entry.file, bundle[entry.key], errors));
     }
 
-    // Referential integrity.
     const groupIds = new Set(bundle.ingredientGroups.map((g) => g.id));
     const ingredientIds = new Set(bundle.ingredients.map((i) => i.id));
     for (const ingredient of bundle.ingredients) {
@@ -93,7 +87,6 @@ export function auditContent(raw: Readonly<Record<string, unknown>>): AuditRepor
       }
     }
 
-    // Routine steps may point only to real ingredient groups.
     for (const step of bundle.routineSteps) {
       for (const group of step.lookFor) {
         if (!groupIds.has(group)) {
@@ -102,8 +95,6 @@ export function auditContent(raw: Readonly<Record<string, unknown>>): AuditRepor
       }
     }
 
-    // Questionnaire: option ids are unique inside a question; showIf points to a real
-    // earlier question and to real option ids of it.
     const questionIndex = new Map(bundle.questionnaire.map((q, i) => [q.id, i]));
     for (const [index, question] of bundle.questionnaire.entries()) {
       const optionIds = new Set<string>();
@@ -139,8 +130,6 @@ export function auditContent(raw: Readonly<Record<string, unknown>>): AuditRepor
       }
     }
 
-    // Names must be unique across ingredients: the INCI name, the Ukrainian name and every
-    // alias, compared the way the search compares them (no case, diacritics, apostrophes).
     const owners = new Map<string, string>();
     for (const ingredient of bundle.ingredients) {
       const names = [ingredient.inci, ingredient.nameUk, ...ingredient.aliases];
@@ -170,7 +159,6 @@ export function auditContent(raw: Readonly<Record<string, unknown>>): AuditRepor
       groupNames.set(key, group.id);
     }
 
-    // Fatty alcohols are not the group of denatured alcohol (plan, stage 6).
     for (const ingredient of bundle.ingredients) {
       if (
         FATTY_ALCOHOLS.has(normalizeName(ingredient.inci)) &&
@@ -219,37 +207,4 @@ export function formatReport(report: AuditReport): string {
   );
   for (const error of report.errors) lines.push(`ERROR: ${error}`);
   return lines.join('\n');
-}
-
-export const TODO_START = '<!-- content-audit:start -->';
-export const TODO_END = '<!-- content-audit:end -->';
-
-/** Markdown for the generated section of CONTENT_TODO.md (placeholder and draft records). */
-export function renderTodoSection(report: AuditReport): string {
-  const lines = [
-    TODO_START,
-    '## Записи, що чекають наповнення або затвердження (створено автоматично)',
-    '',
-    'Список оновлює `npm run content:audit`. Вручну цей розділ не редагуй.',
-    '',
-  ];
-  for (const status of ['placeholder', 'draft'] as const) {
-    lines.push(`### ${status}`, '');
-    const items = report.files.flatMap((f) =>
-      f.nonVerified.filter((r) => r.status === status).map((r) => `- ${f.file}: ${r.id}`),
-    );
-    lines.push(...(items.length > 0 ? items : ['- немає']), '');
-  }
-  lines.push(TODO_END);
-  return lines.join('\n');
-}
-
-/** Replaces the generated section, or appends it when the markers are not there yet. */
-export function replaceTodoSection(todo: string, section: string): string {
-  const start = todo.indexOf(TODO_START);
-  const end = todo.indexOf(TODO_END);
-  if (start !== -1 && end !== -1 && end > start) {
-    return todo.slice(0, start) + section + todo.slice(end + TODO_END.length);
-  }
-  return `${todo.replace(/\s*$/, '')}\n\n${section}\n`;
 }

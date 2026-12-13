@@ -8,12 +8,8 @@ import { Button, Card, Field, Header } from '@/ui';
 import { clearPasteDraft, getPasteDraft, setPasteDraft } from '../utils/pasteDraft';
 import styles from '../styles/scan.module.css';
 
-// Below this the photo is called unclear. A prompt to look closer, not a verdict.
 const LOW_CONFIDENCE = 0.6;
 
-// Figma 17 «Вставити склад»: a text field in a card, the count of components and «Перевірити».
-// The text goes to the review screen. After a photo the same field holds what was read, and the
-// rest of the reading (the photo, its confidence) is passed on with it.
 export function PastePage() {
   const navigate = useNavigate();
   const { content } = useServices();
@@ -60,7 +56,6 @@ export function PastePage() {
           onClick={() => {
             update('');
             clearPasteDraft();
-            // what is typed after clearing did not come from the photo
             if (reading) navigate('/scan/paste', { replace: true, state: null });
           }}
           disabled={text === ''}

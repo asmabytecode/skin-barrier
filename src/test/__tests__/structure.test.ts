@@ -2,9 +2,6 @@ import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The folder rules of docs/architecture/ARCHITECTURE.md, section 3: files of different kinds
-// are not mixed in one folder. A new file in the wrong place fails here.
-
 const ROOT = process.cwd();
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -27,13 +24,13 @@ describe('folder structure', () => {
     expect(misplaced).toEqual([]);
   });
 
-  it('keeps only index.ts, README.md and known folders in the root of a feature', () => {
+  it('keeps only index.ts and known folders in the root of a feature', () => {
     const folders = new Set(['pages', 'components', 'hooks', 'utils', 'styles', '__tests__']);
     const wrong: string[] = [];
     for (const feature of entries('src/features')) {
       for (const name of entries(`src/features/${feature}`)) {
         const path = `src/features/${feature}/${name}`;
-        const ok = isDir(path) ? folders.has(name) : ['index.ts', 'README.md'].includes(name);
+        const ok = isDir(path) ? folders.has(name) : name === 'index.ts';
         if (!ok) wrong.push(path);
       }
     }
@@ -45,10 +42,7 @@ describe('folder structure', () => {
     expect(entries('src/content/data').filter((name) => !name.endsWith('.json'))).toEqual([]);
   });
 
-  it('keeps documents in docs subfolders and scripts in scripts subfolders', () => {
-    expect(
-      entries('docs').filter((name) => !isDir(`docs/${name}`) && name !== 'README.md'),
-    ).toEqual([]);
+  it('keeps scripts in scripts subfolders', () => {
     expect(entries('scripts').filter((name) => !isDir(`scripts/${name}`))).toEqual([]);
   });
 });

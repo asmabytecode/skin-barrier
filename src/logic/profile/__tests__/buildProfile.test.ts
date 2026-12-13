@@ -4,7 +4,7 @@ import type { TestAnswers } from '@/types';
 import { answersFromProfile } from '../answersFromProfile';
 import { buildProfile } from '../buildProfile';
 
-const NOW = 1767225600000; // 2026-01-01T00:00:00.000Z
+const NOW = 1767225600000;
 const IDENTITY = { id: 'profile-1', revision: 1, createdAt: '2026-01-01T00:00:00.000Z' };
 
 const build = (answers: TestAnswers, content = profileContent()) =>
@@ -264,7 +264,6 @@ describe('answersFromProfile: the way back', () => {
     'the answers of %s rebuild the same profile',
     (name) => {
       const first = build(PERSONAS[name]);
-      // The type and the states come from the behaviour answers, which the profile does not keep.
       const again = build({ ...behaviour(name), ...answersFromProfile(first.profile) });
       expect(again.profile).toEqual(first.profile);
       expect(again.analysis).toEqual(first.analysis);

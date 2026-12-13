@@ -9,8 +9,6 @@ import { DeleteDialog } from '../components/DeleteDialog';
 import { useDeleteData } from '../hooks/useDeleteData';
 import styles from '../styles/settings.module.css';
 
-// Figma 24 «Налаштування і дані»: the data (export and deleting), privacy (the photo consent),
-// the optional diary fields and about the app. Every deletion asks first (24b).
 export function SettingsPage() {
   const goBack = useBack('/profile');
   const navigate = useNavigate();

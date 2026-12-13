@@ -2,20 +2,8 @@ import type { CompatibilityRule } from '@/schemas';
 import { covers, sharesSlot } from './subjects';
 import type { CompatContent, CompatContext, CompatSubject } from './types';
 
-// Finds the rule for a pair. Rules are data (compat-rules.json), never code.
-//
-// A rule fits when its two sides cover the two subjects, in either order.
-// When several rules fit, the first of these wins:
-//   1. "caution" before "info" (the careful rule is never hidden by a calm one);
-//   2. a higher `priority`;
-//   3. a more specific rule (an ingredient side is more specific than a group side);
-//   4. the earlier rule in the file.
-// A rule with `sameSlotOnly` does not apply to components that are used in different slots.
-
 export type RuleMatch = {
-  /** The rule that applies, or null. */
   rule: CompatibilityRule | null;
-  /** true: some rule fits the pair but only for the same slot, and the slots differ. */
   skippedBySlot: boolean;
 };
 

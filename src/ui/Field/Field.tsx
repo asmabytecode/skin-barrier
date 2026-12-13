@@ -8,12 +8,9 @@ type Props = {
   maxLength: number;
   placeholder?: string;
   rows?: number;
-  /** Hide the visible label when a card bar already names the field (the label stays for screen readers). */
   hideLabel?: boolean;
 };
 
-// A multi-line text field. When it gets focus it scrolls to the middle of the screen,
-// so the phone keyboard does not cover it.
 export function Field({
   label,
   value,

@@ -113,7 +113,6 @@
   line-height: var(--line-height-text-s);
 }
 
-/* calendar */
 .monthNav {
   display: flex;
   align-items: center;
@@ -122,7 +121,7 @@
 }
 
 .monthTitle {
-  min-width: 220px; /* the arrows stay in place when the month changes */
+  min-width: 220px;
   color: var(--color-eucalyptus);
   text-align: center;
 }
@@ -206,7 +205,6 @@
   text-transform: uppercase;
 }
 
-/* day */
 .quote {
   font-size: var(--font-size-text-m);
   line-height: var(--line-height-text-m);

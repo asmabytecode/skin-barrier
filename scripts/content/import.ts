@@ -1,12 +1,3 @@
-// The cosmetologist's tables -> content files. Usage:
-//   npm run content:import              check the tables and write the three JSON files
-//   npm run content:import -- --check   only check; also says whether the JSON files are up to date
-//
-// Tables: content/cosmetologist/ingredients.csv, compat-rules.csv, groups.csv (Excel or Google
-// Sheets, saved as CSV). Writes src/content/data/ingredients.json, compat-rules.json and
-// ingredient-groups.json. Nothing is written when anything is wrong: every error names the
-// table and the line. After the import the usual content audit runs on the result too.
-
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,7 +46,6 @@ const generated: Record<string, unknown> = {
   'ingredient-groups.json': { items: result.groups },
 };
 
-// The audit sees the whole content as it would be after writing (schemas, references, names).
 const raw: Record<string, unknown> = {};
 for (const { file } of [...CONTENT_FILES, ...SINGLE_RECORD_FILES]) {
   raw[file] = generated[file] ?? readJson(file);
@@ -93,7 +83,6 @@ if (checkOnly) {
 } else {
   for (const [file, data] of Object.entries(generated)) {
     const path = join(contentDir, file);
-    // the same formatting as the rest of the project, so npm run check stays green
     const options = (await resolveConfig(path)) ?? {};
     writeFileSync(path, await format(JSON.stringify(data), { ...options, parser: 'json' }), 'utf8');
   }

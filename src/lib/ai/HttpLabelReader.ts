@@ -7,10 +7,6 @@ import {
 import type { LabelReader, LabelReaderErrorCode } from '../ports';
 import { err, ok } from '../result';
 
-// The label reader that talks to our own server function (POST /api/analyze-label).
-// Every failure is a value with a code the screen can explain; nothing here throws.
-// The photo is sent once, nothing is stored, and the text of the answer is checked by a schema.
-
 export const ANALYZE_ENDPOINT = '/api/analyze-label';
 export const CLIENT_TIMEOUT_MS = 20_000;
 
@@ -19,11 +15,9 @@ type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 type Options = {
   endpoint?: string;
   timeoutMs?: number;
-  /** Replaced by a fake in tests. The default is the browser's fetch, looked up at the call. */
   fetchImpl?: FetchLike;
 };
 
-// How the codes of the server become the codes of the app.
 const FROM_SERVER: Readonly<Record<ApiErrorCode, LabelReaderErrorCode>> = {
   BAD_REQUEST: 'BAD_REQUEST',
   METHOD_NOT_ALLOWED: 'UNAVAILABLE',
@@ -41,7 +35,6 @@ const FROM_SERVER: Readonly<Record<ApiErrorCode, LabelReaderErrorCode>> = {
 const isAllowedType = (type: string): boolean =>
   (IMAGE_MEDIA_TYPES as readonly string[]).includes(type);
 
-// base64 of the bytes, in pieces so that a large photo does not overflow the call stack
 async function toBase64(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = '';
@@ -98,7 +91,6 @@ export function createHttpLabelReader(options: Options = {}): LabelReader {
       if (!response.ok) {
         const parsed = apiErrorSchema.safeParse(body);
         if (parsed.success) return err({ code: FROM_SERVER[parsed.data.error.code] });
-        // an answer that is not ours (no function there, a host error page, a bare 429)
         return err({ code: response.status === 429 ? 'RATE_LIMITED' : 'UNAVAILABLE' });
       }
 

@@ -4,9 +4,6 @@ import { t } from '@/i18n';
 import { PERSONAS } from '@/test/data/personas';
 import { productOf, renderApp } from '@/test/helpers/appHarness';
 
-// Stage 14, attacks A.6 no. 9 to 11 on the screens that show what a person typed about a product.
-// Expected: everything is shown as text; nothing runs; nothing becomes a link.
-
 afterEach(cleanup);
 
 const NAME = '<img src=x onerror=alert(1)>';

@@ -6,10 +6,6 @@ import { useAppStore, useAppStoreApi } from '@/store';
 import { Button, Header, IconButton, Modal } from '@/ui';
 import styles from '../styles/products.module.css';
 
-// The top line of the product card (back, and the photo as round icon buttons) and the photo.
-// The user's own photo of a product. It is shrunk on the device (which also drops the EXIF
-// data) and stays there. A web app cannot read the gallery: the system picker hands over only
-// the chosen picture, so the question below is our own, asked once.
 export function ProductPhoto({ productId, onBack }: { productId: string; onBack: () => void }) {
   const { imageDeps } = useServices();
   const store = useAppStoreApi();
@@ -24,7 +20,6 @@ export function ProductPhoto({ productId, onBack }: { productId: string; onBack:
   const allow = () => {
     store.getState().actions.settings.update({ galleryAllowed: true });
     setAsking(false);
-    // still inside the tap, so the browser lets the picker open
     input.current?.click();
   };
 

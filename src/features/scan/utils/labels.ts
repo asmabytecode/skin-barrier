@@ -3,9 +3,6 @@ import { groupName, ingredientName } from '@/logic/analyze';
 import { conditionName } from '@/logic/profile';
 import { QUESTION_IDS, type ContentBundle } from '@/schemas';
 
-// Turns ids from the logic into the texts of the screen. Nothing is invented: when the
-// content has no text, the screen says "Інформація готується".
-
 export type LabelContent = Pick<
   ContentBundle,
   'ingredients' | 'ingredientGroups' | 'questionnaire' | 'compatRules' | 'conditions'
@@ -32,7 +29,6 @@ export const goalLabel = (content: LabelContent, id: string) =>
 export const safetyLabel = (content: LabelContent, id: string) =>
   optionLabel(content, QUESTION_IDS.safetyFlags, id);
 
-/** The names of ingredients, in the order given. */
 export function namesOf(ids: readonly string[], content: LabelContent): string {
   return ids.map((id) => ingredientName(id, content.ingredients)).join(', ');
 }
@@ -41,7 +37,6 @@ export function groupLabel(id: string, content: LabelContent): string {
   return groupName(id, content.ingredientGroups) ?? t('scan.pending');
 }
 
-/** A short "day.month" for the result kicker, e.g. "30.11". */
 export function formatDate(isoDateOrDateTime: string): string {
   const [, month, day] = isoDateOrDateTime.slice(0, 10).split('-');
   return `${day ?? ''}.${month ?? ''}`;

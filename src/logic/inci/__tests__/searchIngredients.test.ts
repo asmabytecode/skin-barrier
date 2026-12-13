@@ -27,7 +27,6 @@ describe('normalizeText', () => {
   it('ignores case, diacritics, apostrophes and punctuation', () => {
     expect(normalizeText('  NIACINAMIDE ')).toBe('niacinamide');
     expect(normalizeText('Crème Brûlée')).toBe('creme brulee');
-    // the final "й" is folded into "и" (see normalizeText)
     expect(normalizeText("Пом'якшувальний")).toBe('помякшувальнии');
     expect(normalizeText('Пом’якшувальний')).toBe('помякшувальнии');
     expect(normalizeText('Пом\u02bcякшувальний')).toBe('помякшувальнии');
@@ -135,7 +134,6 @@ describe('groups', () => {
   });
 
   it('finds groups by name', () => {
-    // "спирт" starts both words; equal scores keep the order of the content
     expect(searchGroups('СПИРТ', content)).toEqual([GROUP_ALCOHOL, GROUP_FATTY]);
     expect(searchGroups('жирні', content)).toEqual([GROUP_FATTY]);
     expect(searchGroups('ніацинамід', content)).toEqual([GROUP_NIACINAMIDE]);
@@ -145,7 +143,6 @@ describe('groups', () => {
 
   it('lists ingredients that belong to no visible group', () => {
     expect(ungroupedIngredients(content)).toEqual([APOSTROPHE, PLACEHOLDER_LIKE]);
-    // a group that the policy hid does not count as a group
     expect(ungroupedIngredients({ ingredients: [NIACINAMIDE], ingredientGroups: [] })).toEqual([
       NIACINAMIDE,
     ]);

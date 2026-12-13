@@ -13,7 +13,6 @@ function Bomb() {
 describe('ErrorBoundary', () => {
   beforeEach(() => {
     shouldThrow = true;
-    // React logs caught render errors to console.error; keep test output clean.
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 

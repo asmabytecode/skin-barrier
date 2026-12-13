@@ -8,8 +8,6 @@ import {
 } from '@/logic/test';
 import { createRealContent } from '@/test/helpers/fakes';
 
-// The expectations of the stage 3 task, checked on the real questionnaire.json
-// (not on a copy), so a change in the JSON that breaks the rules is caught.
 const questions = createRealContent('demo').bundle.questionnaire;
 const question = (id: string) => {
   const found = questions.find((q) => q.id === id);

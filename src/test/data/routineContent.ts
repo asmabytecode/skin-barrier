@@ -1,9 +1,6 @@
 import type { ContentBundle, RoutineStepInfo } from '@/types';
 import { profileContent } from './personas';
 
-// Content fixtures for the routine tests. The texts are obviously test ones: the real content
-// has no optional step candidates yet.
-
 const META = { source: 'test fixture', reviewStatus: 'draft' as const };
 
 export function stepInfo(partial: Partial<RoutineStepInfo> & { id: string }): RoutineStepInfo {
@@ -24,7 +21,6 @@ export function stepInfo(partial: Partial<RoutineStepInfo> & { id: string }): Ro
   };
 }
 
-/** Texts for the three base steps (what the cosmetologist will provide). */
 export const BASE_INFOS: RoutineStepInfo[] = (
   ['cleanser', 'moisturizer', 'sunscreen'] as const
 ).map((category) =>
@@ -39,7 +35,6 @@ export const BASE_INFOS: RoutineStepInfo[] = (
   }),
 );
 
-/** An evening step for breakouts that goes against a reaction to acids. */
 export const OPT_BREAKOUTS = stepInfo({
   id: 'opt-breakouts',
   category: 'serum',
@@ -48,7 +43,6 @@ export const OPT_BREAKOUTS = stepInfo({
   lookFor: ['group-a'],
 });
 
-/** An anti-age candidate: must never reach a user under 18. */
 export const OPT_ANTI_AGE = stepInfo({
   id: 'opt-anti-age',
   category: 'serum',
@@ -57,7 +51,6 @@ export const OPT_ANTI_AGE = stepInfo({
   antiAging: true,
 });
 
-/** A morning candidate for the goal "hydrate". */
 export const OPT_HYDRATE_AM = stepInfo({
   id: 'opt-hydrate',
   category: 'toner_essence',
@@ -65,7 +58,6 @@ export const OPT_HYDRATE_AM = stepInfo({
   goals: ['hydrate'],
 });
 
-/** An evening candidate that clashes with a reaction to acids. */
 export const OPT_ACID = stepInfo({
   id: 'opt-acid',
   category: 'exfoliant',
@@ -74,7 +66,6 @@ export const OPT_ACID = stepInfo({
   reactionGroups: ['acids'],
 });
 
-/** The profile fixture content plus routine steps. */
 export function routineContent(routineSteps: RoutineStepInfo[]): ContentBundle {
   return { ...profileContent(), routineSteps };
 }

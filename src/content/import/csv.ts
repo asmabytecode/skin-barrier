@@ -1,8 +1,3 @@
-// A small CSV reader and writer for the cosmetologist's tables (content/cosmetologist/*.csv).
-// Excel in a Ukrainian or Polish locale saves with ";", Google Sheets exports with ",":
-// the separator is detected from the header line. A UTF-8 BOM (Excel) is removed.
-// Quoted cells may hold the separator, quotes ("" inside quotes) and line breaks.
-
 const SEPARATORS = [';', ',', '\t'] as const;
 
 export function detectSeparator(headerLine: string): string {
@@ -60,11 +55,9 @@ export function parseCsv(input: string): string[][] {
     row.push(field);
     rows.push(row);
   }
-  // fully empty lines (Excel leaves them at the end) are not rows
   return rows.filter((cells) => cells.some((cell) => cell.trim() !== ''));
 }
 
-/** CSV for Excel: a BOM and ";". Line ends are LF, as everywhere in the repository. */
 export function toCsv(rows: readonly (readonly string[])[], separator = ';'): string {
   const cell = (value: string) =>
     /[";,\t\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;

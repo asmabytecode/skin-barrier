@@ -1,4 +1,3 @@
-/* Every tab screen is paper with 20 px margins; the tab bar sits on a 2 px ink rule. */
 .shell {
   min-height: 100dvh;
   display: flex;
@@ -63,7 +62,6 @@
   text-transform: uppercase;
 }
 
-/* The active tab is ink in every section (author's rule, 2026-12-07). */
 .active {
   background: var(--color-ink);
   color: var(--color-on-ink);

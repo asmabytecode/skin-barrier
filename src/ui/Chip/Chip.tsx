@@ -3,25 +3,16 @@ import styles from './Chip.module.css';
 
 type Props = {
   label: string;
-  /** 'radio' for one answer, 'checkbox' for several. */
   kind: 'radio' | 'checkbox';
   name: string;
   value: string;
   selected: boolean;
   onChange: () => void;
   description?: string;
-  /**
-   * 'row': Test / OptionRow from Figma (29:749), a row inside a sheet, separated by dividers.
-   * 'card': the same row with a hairline border, for options that stand on their own.
-   */
   appearance?: 'row' | 'card';
-  /** The number in the small box on the left ("01"), as in the test options of the design. */
   number?: number;
 };
 
-// An answer option (Figma "Варіант відповіді"): a number box, the title, an optional description
-// and a square box on the right; the chosen option turns ink. Built on a real radio or checkbox, so the keyboard and screen
-// readers work without extra code.
 export function Chip({
   label,
   kind,
@@ -33,7 +24,6 @@ export function Chip({
   appearance = 'card',
   number,
 }: Props) {
-  // The name is the title only; the description is read as a description.
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;

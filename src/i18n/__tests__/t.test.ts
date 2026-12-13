@@ -18,7 +18,6 @@ describe('t', () => {
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
       expect(entry.value.trim()).not.toBe('');
-      // The cast is test-only: keys are enumerated at runtime.
       expect(t(entry.path as Parameters<typeof t>[0])).toBe(entry.value);
     }
   });

@@ -3,18 +3,6 @@ import type { ProductCoverage } from '../composition';
 import type { Draft } from '../types';
 import { isPossible, newDraft } from '../types';
 
-// Step 10. What the analysis could not know. These go to `insufficientInfo` and are shown on
-// every result: the screen never lets a result look like a guarantee.
-//
-// Codes (the `key` of the observation, the screen writes the text):
-//   no_composition         the product has no composition, so there was nothing to check;
-//   low_coverage           too few positions or too many unknown ones for a reliable check;
-//   unrecognized_items     some positions are not in the content (the count is `unknown.length` of the result);
-//   possible_matches       some positions are only "possible matches" (the count is `unknown.length` of the result);
-//   concentrations_unknown the composition says nothing about concentrations;
-//   concentrations_declared the label states concentrations, which we do not verify;
-//   no_guarantee           always: no check can promise there will be no reaction.
-
 export type LimitationCode =
   | 'no_composition'
   | 'low_coverage'

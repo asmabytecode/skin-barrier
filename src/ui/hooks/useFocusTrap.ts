@@ -3,14 +3,8 @@ import { useEffect, useRef, type RefObject } from 'react';
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled])';
 
-// How many dialogs hold the page still (a dialog can open over a sheet).
 let locks = 0;
 
-/**
- * Keeps keyboard focus inside a dialog: focus moves in on open, Tab cycles inside, Escape calls
- * onClose, and focus goes back to where it was when the dialog closes. The page behind does not
- * scroll while the dialog is open.
- */
 export function useFocusTrap(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   const onCloseRef = useRef(onClose);
 

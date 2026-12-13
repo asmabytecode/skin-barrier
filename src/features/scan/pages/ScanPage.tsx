@@ -6,8 +6,6 @@ import { useAppStore } from '@/store';
 import { ActionCard, Button, EmptyState, IconButton } from '@/ui';
 import styles from '../styles/scan.module.css';
 
-// Figma 14 «Сканер»: the entrance. Pasting the composition always works; the label photo is
-// offered where the build has it switched on (VITE_FEATURE_PHOTO_SCAN).
 export function ScanPage() {
   const navigate = useNavigate();
   const profile = useAppStore((state) => state.profile);

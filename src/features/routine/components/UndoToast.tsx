@@ -10,7 +10,6 @@ type Props = {
 
 const VISIBLE_MS = 5000;
 
-// A short message with one way back ("Крок прибрано · Повернути"); it leaves by itself.
 export function UndoToast({ message, actionLabel, onUndo, onExpire }: Props) {
   const expire = useRef(onExpire);
   useEffect(() => {

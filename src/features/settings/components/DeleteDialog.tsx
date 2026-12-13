@@ -2,8 +2,6 @@ import { t } from '@/i18n';
 import { Button, Modal } from '@/ui';
 import type { useDeleteData } from '../hooks/useDeleteData';
 
-// Figma 24b «Видалити все?»: the question before any deletion, lavender bar, the strong
-// button first.
 export function DeleteDialog({ remove }: { remove: ReturnType<typeof useDeleteData> }) {
   if (remove.pending === null) return null;
   return (

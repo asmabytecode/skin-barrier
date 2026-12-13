@@ -163,7 +163,6 @@ describe('createMemoryRateLimiter', () => {
     await limiter.check('a', one);
     await limiter.check('b', one);
     await limiter.check('c', one);
-    // "a" was forgotten, so it starts from zero; "c" is still remembered
     expect((await limiter.check('a', one)).ok).toBe(true);
     expect((await limiter.check('c', one)).ok).toBe(false);
   });

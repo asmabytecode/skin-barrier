@@ -106,7 +106,7 @@ describe('the 30-day series of a symptom', () => {
     const at = (date: string) => series.find((point) => point.date === date)?.value;
     expect(at('2026-01-10')).toBe(2);
     expect(at('2026-01-11')).toBeNull();
-    expect(at('2026-01-12')).toBe(0); // a real answer "none" is a value
+    expect(at('2026-01-12')).toBe(0);
     expect(recordedDays(series)).toBe(2);
   });
 

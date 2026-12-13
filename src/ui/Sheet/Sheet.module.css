@@ -41,7 +41,6 @@
   }
 }
 
-/* The swipe areas must not scroll the sheet while the finger moves. */
 .grip,
 .titles {
   touch-action: none;

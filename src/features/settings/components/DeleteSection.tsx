@@ -5,7 +5,6 @@ import { DATA_CATEGORIES } from '../utils/dataCategories';
 import { DeleteDialog } from './DeleteDialog';
 import styles from '../styles/settings.module.css';
 
-// Deleting one kind of data, or everything. Every deletion asks first and cannot be undone.
 export function DeleteSection() {
   const remove = useDeleteData();
   return (

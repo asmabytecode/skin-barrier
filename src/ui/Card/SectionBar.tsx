@@ -6,13 +6,10 @@ export type Tone = 'ink' | 'eucalyptus' | 'apricot' | 'lavender';
 type Props = {
   children: ReactNode;
   tone?: Tone;
-  /** The bar is a heading by default; "none" for a decorative bar inside a heading. */
   level?: 2 | 3 | 'none';
   id?: string;
 };
 
-// The bar "✕ Title ✕" (Figma "Смуга-заголовок"): a colored strip with the title in
-// Dela Gothic One between two crosses. The crosses are decoration.
 export function SectionBar({ children, tone = 'ink', level = 2, id }: Props) {
   const Tag = level === 'none' ? 'div' : (`h${level}` as const);
   return (

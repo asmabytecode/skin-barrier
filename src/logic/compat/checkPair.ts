@@ -9,14 +9,6 @@ import type {
   ConditionNote,
 } from './types';
 
-// The result for one pair of components.
-//
-// - a component that is not in the content: "insufficient_info" (we do not guess);
-// - a "caution" rule: "caution", or "not_recommended_for_profile" when the saved profile
-//   contains one of the rule's `escalateWhen` conditions or reactions;
-// - an "info" rule: "no_known_conflicts" with the rule's explanation;
-// - no rule: "no_known_conflicts". That only means "nothing known in our data", never "safe".
-
 function escalationNotes(rule: CompatibilityRule, ctx: CompatContext): ConditionNote[] {
   const when = rule.escalateWhen;
   const profile = ctx.profile;

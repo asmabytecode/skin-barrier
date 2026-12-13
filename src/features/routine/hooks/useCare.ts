@@ -16,11 +16,6 @@ import { useAppStore, useAppStoreApi } from '@/store';
 import type { ProductCategory, Routine, Scenario, Slot } from '@/types';
 import { localDate } from '../utils/today';
 
-/**
- * Everything the care screens need: the saved profile and its analysis, the routine, the list
- * of needs and the actions. The routine and the marks live in the store; what is explained
- * (purposes, warnings, needs) is calculated again from the content and the profile.
- */
 export function useCare() {
   const { content, clock, ids } = useServices();
   const store = useAppStoreApi();
@@ -56,10 +51,8 @@ export function useCare() {
 
   const today = localDate(clock.now());
 
-  /** Builds the routine for the answer about the care the user already has. */
   const build = (scenario: Scenario, owned: readonly ProductCategory[]) => {
     if (!profile || !analysis) return;
-    // "No" and "Skip" start from scratch: nothing is owned.
     const ownedCategories = scenario === 'have' || scenario === 'partial' ? [...owned] : [];
     const built = buildBaseRoutine(profile, analysis, ownedCategories, bundle);
     const { actions } = store.getState();
@@ -67,7 +60,6 @@ export function useCare() {
     actions.careSetup.set({ scenario, ownedCategories, builtForRevision: profile.revision });
   };
 
-  /** Builds again for the same answer (for example after the profile changed). */
   const rebuild = () => {
     if (setup.scenario) build(setup.scenario, setup.ownedCategories);
   };

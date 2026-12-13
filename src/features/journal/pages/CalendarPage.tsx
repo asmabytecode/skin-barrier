@@ -8,7 +8,6 @@ import { useDiary } from '../hooks/useDiary';
 import { dayAsDate, longDay, monthName, pluralForm } from '../utils/today';
 import styles from '../components/diary.module.css';
 
-// Any Monday-to-Sunday week, only to print the short weekday names in Ukrainian.
 const WEEKDAYS = [
   '2026-11-30',
   '2026-12-01',
@@ -29,8 +28,6 @@ const MARK_KEYS = {
   none: 'diary.markNone',
 } as const;
 
-// Figma 10 «Календар · місяць»: the month with a dot for a day with all steps done and a ring
-// for a partial day; a tap opens the day (11). Days after today cannot be opened.
 export function CalendarPage() {
   const goBack = useBack('/');
   const navigate = useNavigate();

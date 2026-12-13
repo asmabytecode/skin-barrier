@@ -74,7 +74,6 @@ describe('the request to the service', () => {
     const image = body.messages[0]?.content[0];
     expect(image?.type).toBe('image');
     expect(image?.source).toEqual({ type: 'base64', media_type: 'image/jpeg', data: 'AAAA' });
-    // the key is never in the body
     expect(String(request?.init.body)).not.toContain('sk-test');
   });
 });

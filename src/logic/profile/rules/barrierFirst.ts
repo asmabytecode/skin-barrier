@@ -1,6 +1,5 @@
 import { setModeIfFree, type Rule } from '../ruleTypes';
 
-// Priority 3: reactive or sensitive skin first needs the barrier to be calmed.
 export const barrierFirst: Rule = {
   id: 'barrier_first',
   priority: 3,

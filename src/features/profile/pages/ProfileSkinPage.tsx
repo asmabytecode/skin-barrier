@@ -6,9 +6,6 @@ import { analyzeSavedProfile } from '@/logic/profile';
 import { useAppStore } from '@/store';
 import { SkinDetails } from '../components/SkinDetails';
 
-// /profile/skin (Figma 07c for the saved profile): the details of the skin. The list of test
-// answers was removed (author's decision, 2026-12-07): the test can be retaken from the profile,
-// the cycle data is deleted in the settings.
 export function ProfileSkinPage() {
   const goBack = useBack('/profile');
   const { content } = useServices();

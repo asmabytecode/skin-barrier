@@ -25,7 +25,6 @@ function chosen(answers: TestAnswers, questionId: string): string[] {
   return typeof answer === 'string' ? [answer] : [];
 }
 
-// Keeps only known values, in the order of the enum: the same answers always give the same list.
 function pick<T extends string>(schema: Enum<T>, ids: readonly string[]): T[] {
   return schema.options.filter((option) => ids.includes(option));
 }
@@ -39,18 +38,11 @@ function text(answers: TestAnswers, questionId: string, optionId: string): strin
   return typeof value === 'string' && value.trim() !== '' ? value : undefined;
 }
 
-/**
- * Copies the raw answers into the profile fields. This is the only place that reads the
- * answers about sex and cycle: the rules afterwards see them as profile fields and must not
- * let them change the type, the mode or the restrictions.
- */
 export function extractProfileFields(answers: TestAnswers): ProfileFields {
   const phases = pick(cyclePhaseSchema, chosen(answers, QUESTION_IDS.cycle));
   const cycleChoice = pickOne(cycleStatusSchema, chosen(answers, QUESTION_IDS.cycle));
-  // Any chosen phase means the user notices changes.
   const cycleStatus = phases.length > 0 ? 'noticed' : cycleChoice;
 
-  // The type and the states are not asked: they come from the behaviour questions.
   const skin = deriveSkin(answers);
   const goalOtherText = text(answers, QUESTION_IDS.goals, 'other');
   const reactionOtherText = text(answers, QUESTION_IDS.reactions, 'other');

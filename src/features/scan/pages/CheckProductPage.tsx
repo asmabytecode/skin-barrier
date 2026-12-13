@@ -8,8 +8,6 @@ import { Header, LoadingState } from '@/ui';
 import { useChecks } from '../hooks/useChecks';
 import styles from '../styles/scan.module.css';
 
-// /scan/check/:productId: checks a product of the collection and opens the result.
-// The check runs once (the guard keeps a second render from saving a second result).
 export function CheckProductPage() {
   const goBack = useBack('/scan');
   const { productId } = useParams();

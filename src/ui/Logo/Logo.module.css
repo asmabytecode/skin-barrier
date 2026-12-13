@@ -1,4 +1,3 @@
-/* The SVG keeps its own ratio from Figma; the image never stretches. */
 .logo {
   display: block;
   max-width: 100%;

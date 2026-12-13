@@ -12,13 +12,10 @@ const ICON: Record<StampStatus, IconName | '?'> = {
 
 type Props = {
   status: StampStatus;
-  /** The word of the status, from t(): the color never carries the meaning alone. */
   label: string;
   size?: 'm' | 's';
 };
 
-// "Печатка статусу": the result of a scan as a slightly turned stamp, color + icon + word.
-// may_fit eucalyptus, caution apricot, personal_warnings ink, insufficient_info dashed outline.
 export function StatusStamp({ status, label, size = 'm' }: Props) {
   const icon = ICON[status];
   return (

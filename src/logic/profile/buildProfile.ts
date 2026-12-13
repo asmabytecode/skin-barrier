@@ -16,11 +16,6 @@ function emptyDraft(): AnalysisDraft {
   };
 }
 
-/**
- * Runs the rules over the profile fields. The rules run from the strongest priority to the
- * weakest; a weaker rule cannot undo a stronger one. Used for a fresh test (buildProfile) and
- * for a profile that is already saved (analyzeSavedProfile).
- */
 export function analyzeFields(
   fields: ProfileFields,
   safety: SafetyResult,
@@ -38,14 +33,6 @@ export function analyzeFields(
   };
 }
 
-/**
- * Builds the skin profile and its analysis from the raw answers. No language model, no clock,
- * no randomness: the same answers, content and arguments always give the same result.
- *
- * `now` is the time in milliseconds; the id, the revision and the creation date come from
- * the caller (the store knows the previous profile, logic does not).
- * The profile is a proposal: it reaches the store only after the user confirms it.
- */
 export function buildProfile(
   answers: TestAnswers,
   content: ContentBundle,
@@ -59,7 +46,6 @@ export function buildProfile(
     ...fields,
     id: identity.id,
     revision: identity.revision,
-    // Kept for saved data: the "stable + sensitive" question is gone (stable is derived now).
     contradictions: [],
     reactionIngredients: [...(identity.reactionIngredients ?? [])],
     createdAt: identity.createdAt,

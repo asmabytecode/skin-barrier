@@ -19,8 +19,6 @@ import { useChecks } from '../hooks/useChecks';
 import { clearPasteDraft } from '../utils/pasteDraft';
 import styles from '../styles/scan.module.css';
 
-// Below this the photo is called unclear on the review screen. It is a prompt to look closer,
-// not a verdict: the service judges how legible the list was.
 const LOW_CONFIDENCE = 0.6;
 
 type ReviewInput = {
@@ -35,8 +33,6 @@ type ReviewInput = {
 
 const stringOr = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-// What the previous screen passed on (a pasted text, or the reading of a photo). Anything
-// unexpected is ignored: the state of a route is not trusted.
 function inputFrom(state: unknown): ReviewInput | null {
   if (typeof state !== 'object' || state === null) return null;
   const given = state as Record<string, unknown>;
@@ -56,8 +52,6 @@ function inputFrom(state: unknown): ReviewInput | null {
   };
 }
 
-// The review of what was understood: chips, possible matches to confirm, the unknown positions
-// to fix or delete, and "Перевірити". Nothing is saved until the check is made.
 export function ReviewPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -110,8 +104,6 @@ function Review({ input }: { input: ReviewInput }) {
     };
     const result = check(product);
     if (!result) return;
-    // the photo stays on the device only if the user ticked it; if it cannot be kept, the check
-    // still goes on (the photo is a convenience, not part of the result)
     if (keepPhoto && input.photo) await photos.put(result.productSnapshot.id, input.photo);
     clearPasteDraft();
     navigate(`/scan/result/${result.id}`, { replace: true, state: { fresh: true } });
@@ -121,7 +113,6 @@ function Review({ input }: { input: ReviewInput }) {
     <section className={styles.page}>
       <Header
         back={{
-          // after a photo, back keeps the history entry that holds the reading
           onClick: () => (input.source === 'photo' ? navigate(-1) : navigate('/scan/paste')),
           label: t('scan.back'),
         }}

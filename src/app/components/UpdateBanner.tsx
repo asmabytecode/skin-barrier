@@ -6,8 +6,6 @@ import styles from './UpdateBanner.module.css';
 
 type Props = { updates: UpdateNotifier };
 
-// "A new version is available". The update is never forced: the page reloads only on the
-// person's choice, so a half-filled form is not lost.
 export function UpdateBanner({ updates }: Props) {
   const visible = useSyncExternalStore(updates.subscribe, updates.getSnapshot, updates.getSnapshot);
   if (!visible) return null;

@@ -7,7 +7,6 @@ import { ActionCard, Button, EmptyState, Header, Modal } from '@/ui';
 import { shortDay } from '../utils/dates';
 import styles from '../styles/scan.module.css';
 
-// Each status keeps its color and its sign, so the list never relies on color alone.
 const BADGE: Record<
   ScanStatus,
   { tone: 'eucalyptus' | 'apricot' | 'ink' | 'paper'; symbol: string }
@@ -18,8 +17,6 @@ const BADGE: Record<
   insufficient_info: { tone: 'paper', symbol: '?' },
 };
 
-// Figma 22 «Історія сканувань»: the checked products by month, newest first. A result made for an
-// older profile says so on its own screen and offers «Перевірити знову».
 export function HistoryPage() {
   const navigate = useNavigate();
   const store = useAppStoreApi();

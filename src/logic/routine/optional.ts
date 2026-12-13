@@ -2,18 +2,9 @@ import type { ContentBundle, Slot, SkinProfile } from '@/types';
 import { applyRestrictions, effectiveGoals, type ProfileAnalysis } from '../profile';
 import type { ChosenOptional, OptionalRejection, RejectedOptional } from './types';
 
-// The goals have priority 6 in the rule order (see logic/profile/rules).
 const GOAL_PRIORITY = 6;
 const SLOT_ORDER: readonly Slot[] = ['am', 'pm'];
 
-/**
- * Chooses the optional steps from the content candidates.
- *
- * An optional step is offered only in the "standard" mode, with no medical note, without an
- * anti-age step for a minor, without a clash with a reaction or a wish, and only for a goal
- * of the user. At most one optional step stands in a slot. With no verified candidate in
- * the content the result is empty: that is correct, nothing is invented.
- */
 export function selectOptionalSteps(
   profile: Pick<SkinProfile, 'goals'>,
   analysis: ProfileAnalysis,
@@ -54,7 +45,6 @@ export function selectOptionalSteps(
     }
   }
 
-  // More matched goals first; equal candidates keep the order of the content (stable sort).
   const ranked = [...eligible].sort((a, b) => b.matched - a.matched);
   const taken = new Set<Slot>();
   const chosen: ChosenOptional[] = [];

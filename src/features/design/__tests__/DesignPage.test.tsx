@@ -17,7 +17,6 @@ describe('DesignPage', () => {
     for (const key of sections) {
       expect(screen.getByRole('heading', { name: t(key) })).toBeInTheDocument();
     }
-    // the compact logo in the header plus the full, inverse and mark variants
     expect(screen.getAllByRole('img', { name: t('design.brand') })).toHaveLength(4);
   });
 

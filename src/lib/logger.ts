@@ -4,7 +4,6 @@ type Sink = Pick<Console, 'debug' | 'info' | 'warn' | 'error'>;
 
 const ORDER: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 };
 
-// In production only warn and error pass. Callers must never pass personal data.
 export function createConsoleLogger(minLevel: LogLevel, sink: Sink = console): Logger {
   const emit = (level: LogLevel, message: string, context?: LogContext) => {
     if (ORDER[level] < ORDER[minLevel]) return;

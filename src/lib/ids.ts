@@ -2,9 +2,6 @@ import type { IdGenerator } from './ports';
 
 type RandomSource = Pick<Crypto, 'getRandomValues'> & Partial<Pick<Crypto, 'randomUUID'>>;
 
-// crypto.randomUUID exists only in secure contexts (HTTPS or localhost).
-// Over plain http on a phone in the local network it is missing, so there is a fallback
-// that builds a UUID v4 from getRandomValues, which works everywhere.
 export function createCryptoIdGenerator(source: RandomSource = globalThis.crypto): IdGenerator {
   return {
     next() {

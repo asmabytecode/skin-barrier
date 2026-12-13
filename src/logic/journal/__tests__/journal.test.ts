@@ -21,7 +21,6 @@ import {
   type EntryDraft,
 } from '../index';
 
-// "Now" is 15 January 2026, noon (UTC).
 const NOW = Date.UTC(2026, 0, 15, 12);
 const bundle = createRealContent('demo').bundle;
 
@@ -34,15 +33,14 @@ function profileOf(answers: TestAnswers, patch: Partial<SkinProfile> = {}): Skin
   return { ...built.profile, ...patch };
 }
 
-const T1 = profileOf(PERSONAS.T1); // oily, breakouts, no cycle
-const T2 = profileOf(PERSONAS.T2); // notices a cycle effect; has dehydrated, sensitive, breakouts
-const T4 = profileOf(PERSONAS.T4); // minimum of data; stable
+const T1 = profileOf(PERSONAS.T1);
+const T2 = profileOf(PERSONAS.T2);
+const T4 = profileOf(PERSONAS.T4);
 
 function entry(id: string, date: string, symptoms: JournalEntry['symptoms'] = {}): JournalEntry {
   return { id, date, symptoms, newProductIds: [], note: '' };
 }
 
-/** `count` entries on consecutive days ending `startAgo` days ago, each with the symptom at `level`. */
 function marked(
   symptom: keyof JournalEntry['symptoms'],
   level: Intensity,
@@ -91,7 +89,6 @@ describe('suggestProfileUpdate: the rule of the plan', () => {
   });
 
   it('the matching state is already in the profile: no suggestion', () => {
-    // T2 has "breakouts", "sensitive" and "dehydrated"
     expect(suggestProfileUpdate(marked('breakouts', 3, [0, 1, 2, 3]), T2, NOW)).toBeNull();
     expect(suggestProfileUpdate(marked('flaking', 3, [0, 1, 2, 3]), T2, NOW)).toBeNull();
   });

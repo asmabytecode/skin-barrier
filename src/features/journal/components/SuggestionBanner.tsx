@@ -9,8 +9,6 @@ type Props = {
   onLater: () => void;
 };
 
-// "You marked ... several times. Update the profile?" A question, not a conclusion: it says
-// nothing about the cause and changes nothing until the user confirms the new result.
 export function SuggestionBanner({ symptoms, onUpdate, onLater }: Props) {
   const names = symptoms.map((key) => t(`journal.symptom.${key}`).toLowerCase()).join(', ');
   return (

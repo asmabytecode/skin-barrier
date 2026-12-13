@@ -10,11 +10,6 @@ import {
 import type { PhotoStore, PhotoStoreError, PhotoStoreErrorCode } from '../ports';
 import { err, ok, type Result } from '../result';
 
-// Photos kept on the device only when the user chooses so. They live in IndexedDB (a photo does
-// not fit in localStorage), under the id of the product. They are never sent anywhere and are
-// not part of the exported file. The storage itself is behind KeyValueBackend, so tests (and a
-// browser without IndexedDB) use a memory one.
-
 export interface KeyValueBackend {
   get(key: string): Promise<Blob | undefined>;
   set(key: string, value: Blob): Promise<void>;
@@ -46,11 +41,6 @@ export function createMemoryBackend(): KeyValueBackend {
 const DB_NAME = 'skinbarrier';
 const STORE_NAME = 'photos';
 
-/**
- * IndexedDB through idb-keyval. The database is opened at the first use, not at the start,
- * so a browser that has no IndexedDB (private mode, an old engine) only fails when a photo
- * is really asked for, and the failure is a value.
- */
 export function createIdbBackend(): KeyValueBackend {
   let store: UseStore | null = null;
   const openStore = (): UseStore => {
@@ -72,7 +62,6 @@ function codeOf(error: unknown): PhotoStoreErrorCode {
     if (error.name === 'QuotaExceededError') return 'quota';
     if (error.name === 'SecurityError' || error.name === 'InvalidStateError') return 'unavailable';
   }
-  // no IndexedDB at all is a ReferenceError ("indexedDB is not defined")
   if (error instanceof ReferenceError) return 'unavailable';
   return 'unknown';
 }

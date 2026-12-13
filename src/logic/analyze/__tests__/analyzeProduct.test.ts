@@ -11,7 +11,6 @@ const NOW = Date.UTC(2026, 0, 5, 12);
 const IDENTITY = { id: 'profile-1', revision: 3, createdAt: '2026-01-01T12:00:00.000Z' };
 const realContent = createRealContent('demo');
 
-// T7 comes from the plan (section 5): oily, sensitive, no known reactions, wants to avoid fragrance, 25-34.
 const T7: TestAnswers = PERSONAS.T7;
 
 type Persona = { profile: SkinProfile; analysis: ProfileAnalysis };
@@ -85,7 +84,6 @@ describe('analyzeProduct: the plan examples', () => {
     expect(limits(result)).toContain('no_guarantee');
     expect(result.unknown).toEqual([]);
     expect(result.coverage.isSufficient).toBe(true);
-    // Cetearyl Alcohol is a fatty alcohol: not a "drying alcohol" even for a person who avoids alcohol
     const avoidsAlcohol = {
       ...T2.analysis,
       restrictions: { ...T2.analysis.restrictions, avoid: ['alcohol' as const] },
@@ -142,7 +140,6 @@ describe('analyzeProduct: the plan examples', () => {
     });
     expect(limits(result)).toContain('possible_matches');
     expect(result.coverage.recognized).toBe(5);
-    // the benefit of niacinamide is not shown until the match is confirmed
     expect(result.benefits).toEqual([]);
 
     const confirmed = product('f4c', compositions.F4);
@@ -300,7 +297,6 @@ describe('analyzeProduct: the routine (T7)', () => {
     const scented = product('scented', 'Aqua, Glycerin, Parfum, Squalane, Panthenol');
     const result = run(T7P, scented, { routines, products: everything });
     expect(kinds(result)).not.toContain('duplicate_active');
-    // T7 asked to avoid fragrance: that is a wish, and it makes the status "caution"
     expect(kinds(result)).toContain('preference_mismatch');
     expect(result.status).toBe('caution');
   });
@@ -332,7 +328,6 @@ describe('analyzeProduct: the result as data', () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect(result.profileRevision).toBe(IDENTITY.revision);
       expect(result.checkedAt).toBe('2026-01-05T12:00:00.000Z');
-      // "no_guarantee" is on every result
       expect(limits(result)).toContain('no_guarantee');
     },
   );

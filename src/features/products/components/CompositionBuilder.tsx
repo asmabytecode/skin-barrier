@@ -23,8 +23,6 @@ type Props = {
 
 const MAX_RESULTS = 8;
 
-// Gets a composition into the list: by pasting a text ("Розібрати") or by picking components
-// from the reference. After that the same review as in the scanner: confirm, fix, delete, add.
 export function CompositionBuilder({ mode, content, items, onChange }: Props) {
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');

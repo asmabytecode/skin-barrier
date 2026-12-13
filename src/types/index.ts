@@ -1,6 +1,5 @@
 import type { ContentBundle, ContentPolicy } from '@/schemas';
 
-// Types are derived from zod schemas (src/schemas). Nothing is declared twice.
 export type {
   AgeBand,
   AnalyzeLabelResponse,
@@ -78,7 +77,6 @@ export type {
   UserReaction,
 } from '@/schemas';
 
-// What the app gets after the content is loaded and filtered by CONTENT_POLICY.
 export type ContentProvider = {
   readonly policy: ContentPolicy;
   readonly version: string;

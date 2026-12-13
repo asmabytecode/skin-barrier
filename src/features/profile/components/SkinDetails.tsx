@@ -13,16 +13,11 @@ type Props = {
   analysis: ProfileAnalysis;
   bundle: ContentBundle;
   onClose: () => void;
-  /** Extra blocks at the end (the answers with "Змінити" on the saved profile). */
   children?: ReactNode;
 };
 
-// Figma 07c «Детальніше про шкіру»: what stood in the old pop-up, now a screen. Only the skin type
-// of the result gets a card (author's rule, 2026-12-07), with its description and recommendations from the content only; while a
-// text is missing the card says «Інформація готується».
 export function SkinDetails({ profile, analysis, bundle, onClose, children }: Props) {
   const goals = groupValues('goals', profile, bundle);
-  // Combination skin has no card of its own: its advice goes into the type card.
   const withCombination = analysis.textBlocks.some(
     (block) => block.kind === 'condition' && block.key === 'combination',
   );

@@ -131,7 +131,6 @@ describe('checkPair: groups', () => {
   });
 
   it('does not take an ingredient rule for a group', () => {
-    // r-retinol-lactic is about two ingredients: the group "aha" must not trigger it
     const result = checkPair(ing('retinol'), grp('aha'), PM, inciContent);
     expect(result.ruleId).toBe('r-retinoids-aha');
   });

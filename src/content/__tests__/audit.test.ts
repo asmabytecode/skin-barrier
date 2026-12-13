@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '@fixtures/content-raw.json';
-import {
-  auditContent,
-  formatReport,
-  hasNonVerified,
-  renderTodoSection,
-  replaceTodoSection,
-  TODO_END,
-  TODO_START,
-} from '../audit';
+import { auditContent, formatReport, hasNonVerified } from '../audit';
 
 type Raw = Record<string, { items: Record<string, unknown>[] }>;
 const clone = () => structuredClone(raw) as unknown as Raw;
@@ -18,8 +10,6 @@ describe('auditContent', () => {
   it('counts records by review status, the single-record disclaimer included', () => {
     const report = auditContent(raw as Record<string, unknown>);
     expect(report.errors).toEqual([]);
-    // ingredients: verified, draft, placeholder; groups: verified, draft; rule: verified;
-    // disclaimer: verified
     expect(report.totals).toEqual({ placeholder: 1, draft: 2, verified: 4 });
     expect(hasNonVerified(report)).toBe(true);
   });
@@ -246,30 +236,5 @@ describe('formatReport', () => {
     const broken = clone();
     broken['ingredients.json']!.items[0]!.groups = ['ghost'];
     expect(formatReport(auditContent(broken))).toContain('ERROR:');
-  });
-});
-
-describe('CONTENT_TODO.md section', () => {
-  const section = renderTodoSection(auditContent(raw as Record<string, unknown>));
-
-  it('lists placeholder and draft records between the markers', () => {
-    expect(section.startsWith(TODO_START)).toBe(true);
-    expect(section.endsWith(TODO_END)).toBe(true);
-    expect(section).toContain('- ingredients.json: ing-p');
-    expect(section).toContain('- ingredients.json: ing-d');
-    expect(section).not.toContain('ing-v');
-  });
-
-  it('is appended when the markers are missing', () => {
-    const result = replaceTodoSection('# TODO\n\nmanual text\n', section);
-    expect(result).toContain('manual text');
-    expect(result).toContain(TODO_START);
-  });
-
-  it('replaces only the generated part when the markers exist', () => {
-    const once = replaceTodoSection('# TODO\n\nmanual text\n', section);
-    const twice = replaceTodoSection(once, renderTodoSection(auditContent(clone())));
-    expect(twice.match(new RegExp(TODO_START, 'g'))).toHaveLength(1);
-    expect(twice).toContain('manual text');
   });
 });

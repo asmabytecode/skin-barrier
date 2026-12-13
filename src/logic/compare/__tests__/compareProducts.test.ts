@@ -42,7 +42,6 @@ function compare(a: Product, b: Product, prices?: Parameters<typeof priceDiffere
   });
 }
 
-// Invented compositions (not cosmetology content): two with a retinoid, one with vitamin C, one plain.
 const RETINOL = 'Aqua, Glycerin, Retinol, Panthenol, Squalane, Tocopherol';
 const RETINAL = 'Aqua, Glycerin, Retinal, Allantoin, Squalane, Sodium Hyaluronate';
 const VITAMIN_C = 'Aqua, Glycerin, Ascorbic Acid, Panthenol, Allantoin, Tocopherol';
@@ -113,7 +112,6 @@ describe('compareProducts: the similarity', () => {
   });
 
   it('a fuzzy match nobody confirmed does not make products "similar"', () => {
-    // "Retinoll" is a possible match to retinol: it must not count as a shared active group
     const possible = product('p', 'Aqua, Glycerin, Retinoll, Panthenol, Squalane, Tocopherol');
     const result = compare(product('a', RETINOL), possible);
     expect(result.similarity).not.toBe('likely_similar_function');

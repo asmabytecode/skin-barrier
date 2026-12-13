@@ -30,7 +30,6 @@ describe('invariant 1: sex and cycle do not change the type, the mode or the res
     expect(cut.analysis.mode).toBe(full.analysis.mode);
     expect(cut.analysis.restrictions).toEqual(full.analysis.restrictions);
     expect(cut.analysis.textBlocks).toEqual(full.analysis.textBlocks);
-    // the only difference is the suggestion to keep a diary
     expect(full.analysis.notes).toEqual(['suggest_cycle_diary']);
     expect(cut.analysis.notes).toEqual([]);
   });
@@ -54,7 +53,7 @@ describe('invariant 1: sex and cycle do not change the type, the mode or the res
 describe('invariant 2: a restriction removes a recommendation of a lower priority', () => {
   const acidStep: Candidate = {
     id: 'acid-exfoliant',
-    priority: 6, // it comes from the goal "reduce breakouts"
+    priority: 6,
     reactionGroups: ['acids'],
     avoidTags: [],
   };
@@ -174,11 +173,9 @@ describe('the rules', () => {
   });
 
   it('a weaker rule cannot override the mode of a stronger one', () => {
-    // danger (1) beats the barrier (3)
     expect(build({ ...PERSONAS.T5a, q_new_product: 'strong_reaction' }).analysis.mode).toBe(
       'see_doctor',
     );
-    // without danger the barrier decides
     expect(
       build({ ...PERSONAS.T5a, q9_safety_flags: [], q_new_product: 'strong_reaction' }).analysis
         .mode,
@@ -197,7 +194,7 @@ describe('analyzeSavedProfile', () => {
 
   it('gives the same analysis as the one made from the answers, for every persona', () => {
     for (const [name, answers] of Object.entries(PERSONAS)) {
-      if (name === 'T5b') continue; // an emergency sign is not part of the profile, see below
+      if (name === 'T5b') continue;
       const { profile, analysis } = buildProfile(answers, content, NOW, IDENTITY);
       expect(analyzeSavedProfile(profile, {}, content), name).toEqual(analysis);
     }

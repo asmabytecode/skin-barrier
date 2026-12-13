@@ -10,12 +10,10 @@ import styles from '../styles/products.module.css';
 
 type Props = {
   product: Product;
-  /** The last check found personal warnings: say it before adding. */
   risky: boolean;
   onClose: () => void;
 };
 
-// "Add to the routine" from the product card: the time of day and how often.
 export function AddToRoutine({ product, risky, onClose }: Props) {
   const { ids } = useServices();
   const store = useAppStoreApi();

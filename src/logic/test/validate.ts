@@ -7,7 +7,6 @@ export type InvalidReason =
 export type InvalidAnswer = { questionId: string; reason: InvalidReason };
 
 export type ValidationResult = {
-  /** No missing required answers and no malformed answers. Contradictions do not count. */
   valid: boolean;
   missingRequired: string[];
   invalid: InvalidAnswer[];
@@ -30,7 +29,6 @@ function checkShape(question: Question, answer: TestAnswers[string]): InvalidRea
   return null;
 }
 
-/** Checks the answers against the questionnaire (only the questions that are visible). */
 export function validateAnswers(
   questions: readonly Question[],
   answers: TestAnswers,

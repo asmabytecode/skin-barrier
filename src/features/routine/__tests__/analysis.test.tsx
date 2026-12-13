@@ -9,9 +9,6 @@ import type { Product, Routine } from '@/types';
 
 afterEach(cleanup);
 
-// Persona T7 (plan, section 5): (1) a cleanser without actives, morning and evening; (2) an AHA
-// toner, evening; (3) a retinoid serum, evening; (4) a moisturizer with Parfum, morning and
-// evening. There is no sunscreen. The products are made of the invented fixture content.
 const BASE = 'Aqua, Glycerin, Panthenol, Allantoin, Squalane';
 const cleanser = productOf('p-cleanser', 'Cleanser', BASE, { category: 'cleanser' });
 const toner = productOf(
@@ -30,7 +27,6 @@ const cream = productOf('p-cream', 'Cream', 'Aqua, Glycerin, Parfum, Squalane, C
 });
 const ALL = [cleanser, toner, serum, cream];
 
-/** The base routine of persona T7 with products attached the way the screens attach them. */
 function routinesFor(placement: { am?: Product[]; pm?: Product[] }): Routine[] {
   const bundle = appBundle();
   const { profile, analysis } = buildProfile(PERSONAS.T7, bundle, APP_NOW, {
@@ -93,7 +89,6 @@ describe('the analysis screen: persona T7', () => {
       t('analysis.kind.missing_base_step'),
       t('analysis.kind.preference_mismatch'),
     ]);
-    // every card says why: the conflict from the rule, the other texts from the content or the profile
     expect(screen.getAllByText(new RegExp(`${t('analysis.whyLabel')}:`))).toHaveLength(4);
   });
 
@@ -123,7 +118,6 @@ describe('the analysis screen: persona T7', () => {
         /Одночасне використання може підвищувати ризик подразнення, особливо з урахуванням зазначеної чутливості шкіри\./,
       ),
     ).toBeInTheDocument();
-    // the sunscreen has a text but no "why": that is for the cosmetologist, nothing is invented
     const missing = screen.getAllByRole('article')[2];
     expect(missing).toHaveTextContent(t('common.contentPending'));
   });

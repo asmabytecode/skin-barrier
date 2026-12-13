@@ -159,7 +159,6 @@ describe('normalizeIngredients: fuzzy', () => {
   });
 
   it('leaves a tie unknown and offers suggestions', () => {
-    // "Retinil" is one change away from both Retinol and Retinal
     const { matched, unknown } = first('Retinil');
     expect(matched).toBeUndefined();
     expect(unknown?.suggestions).toEqual(['retinol', 'retinal']);

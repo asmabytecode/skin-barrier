@@ -2,10 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Stage 14: the host configuration (vercel.json) checked without a deployment.
-// The real proof is curl -I on the deployed address (docs/quality/security-report.md); this test keeps
-// the file from drifting in the meantime.
-
 type Header = { key: string; value: string };
 type VercelConfig = {
   rewrites: { source: string; destination: string }[];
@@ -14,7 +10,6 @@ type VercelConfig = {
 
 const config = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8')) as VercelConfig;
 const spa = config.rewrites.find((rule) => rule.destination === '/index.html');
-// Vercel reads "source" as a path pattern; this one is a plain regular expression group.
 const rewritten = (path: string) => new RegExp(`^${spa?.source ?? ''}$`).test(path);
 
 describe('vercel.json: what is answered by the app shell', () => {
@@ -29,12 +24,10 @@ describe('vercel.json: what is answered by the app shell', () => {
     },
   );
 
-  // These must reach the file system: a file that is not in dist gives 404, not the app with 200.
   it.each([
     '/.env',
     '/.env.local',
     '/.git/config',
-    '/CLAUDE.md',
     '/vite.config.ts',
     '/package.json',
     '/assets/index.js.map',
@@ -76,7 +69,6 @@ describe('vercel.json: security headers', () => {
     ]) {
       expect(csp).toContain(directive);
     }
-    // wasm-unsafe-eval only lets our own WebAssembly run (text recognition); eval stays off
     expect(csp).not.toMatch(/unsafe-inline|'unsafe-eval'|\*|https?:/);
   });
 

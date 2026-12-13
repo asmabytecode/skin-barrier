@@ -5,13 +5,10 @@ import styles from './ProfileCard.module.css';
 
 type Props = {
   summary: ProfileSummary;
-  /** "result": paper card with an ink bar; "profile": a lavender card. */
   look: 'result' | 'profile';
-  /** The bar title (result) or the small line on top (profile). */
   heading: string;
 };
 
-// The skin in one card (Figma 07 «Результат» and 23 «Профіль»): type, states and restrictions.
 export function ProfileCard({ summary, look, heading }: Props) {
   const body = (
     <>

@@ -8,8 +8,6 @@ coverage
 .DS_Store
 Thumbs.db
 
-# Uncomment if the repository is public and the source materials contain personal data:
-# content/source/
+content/source/
 
-# copied from node_modules by vite.config.ts
 public/ocr/

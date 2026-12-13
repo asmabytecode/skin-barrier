@@ -2,16 +2,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Guards for the design tokens (stage 13). The rules come from the plan:
-// nothing bypasses tokens.css, text is at least 16px, contrast is AA, tap targets are 44px.
-
 const SRC = join(process.cwd(), 'src');
 const TOKENS = join(SRC, 'styles', 'tokens.css');
 
-// Places that may hold a raw color or size. Every entry needs a reason.
-const COLOR_EXCEPTIONS = new Set([
-  'lib/image/browserImage.ts', // white canvas background: image data, not interface color
-]);
+const COLOR_EXCEPTIONS = new Set(['lib/image/browserImage.ts']);
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -41,8 +35,6 @@ function hexToRgb(hex: string): Rgb {
   return [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16)) as unknown as Rgb;
 }
 
-// Resolves a color token to an opaque RGB: follows var() aliases and blends a translucent
-// "rgb(r g b / a%)" over the surface it sits on.
 function resolve(name: string, surface?: Rgb): Rgb {
   const value = token(name);
   const alias = /^var\((--[a-z0-9-]+)\)$/.exec(value);
@@ -107,9 +99,6 @@ describe('tokens: nothing bypasses tokens.css', () => {
 });
 
 describe('tokens: accessibility numbers', () => {
-  // Body text is 16px or more. Smaller sizes are secondary text from the design (decision of
-  // 2026-11-26, revised 2026-11-30 for «Ранковий туман»): labels 11, text 13 and 15, tags 12.
-  // The 9px "newspaper" size is decorative and used only inside aria-hidden ornaments.
   const SECONDARY_SIZES = [
     '--font-size-caption',
     '--font-size-footnote',
@@ -142,7 +131,6 @@ describe('tokens: accessibility numbers', () => {
     expect(parseInt(token('--button-height'), 10)).toBeGreaterThanOrEqual(44);
   });
 
-  // Every text/background pair the design allows. Apricot and lavender are never text colors.
   const TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
     ['--color-text', '--color-bg'],
     ['--color-text-muted', '--color-bg'],

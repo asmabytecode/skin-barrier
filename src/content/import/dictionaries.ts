@@ -1,14 +1,9 @@
 import type { Dictionaries } from './importSheets';
 
-// The words the cosmetologist may use for skin states, goals and reactions: the ids and the
-// labels the person sees in the test (questionnaire.json), plus the names of the states
-// (conditions.json). Built from the raw files, so the import works without zod.
-
 type RawOption = { id: string; label?: string };
 type RawQuestion = { id: string; options?: RawOption[] };
 type RawCondition = { condition: string; nameUk: string | null };
 
-// "none noticed" and "don't know" are answers, not reactions a rule could react to
 const NOT_A_REACTION = new Set(['none_noticed', 'unknown']);
 
 export function buildDictionaries(questionnaire: unknown, conditions: unknown): Dictionaries {
@@ -18,7 +13,6 @@ export function buildDictionaries(questionnaire: unknown, conditions: unknown): 
   const labels = (option: RawOption) => (option.label ? [option.label] : []);
 
   return {
-    // The states are derived from the test answers, so their names come from conditions.json.
     conditions: states.map((state) => ({
       id: state.condition,
       labels: state.nameUk ? [state.nameUk] : [],

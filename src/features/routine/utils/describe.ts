@@ -3,9 +3,6 @@ import type { PersonalWarning } from '@/logic/routine';
 import { QUESTION_IDS } from '@/schemas';
 import type { ContentBundle, ProductCategory, RoutineStep } from '@/types';
 
-// Turns ids from the logic into the texts of the screen. Nothing is invented here:
-// when the content has no text, the screen says "Інформація готується".
-
 export const categoryName = (category: ProductCategory) => t(`category.${category}`);
 
 export function stepName(
@@ -48,7 +45,6 @@ function optionLabel(
   return label ?? t('common.contentPending');
 }
 
-/** A warning is worded with the same text the questionnaire showed for that answer. */
 export function warningText(
   warning: PersonalWarning,
   content: Pick<ContentBundle, 'questionnaire'>,

@@ -10,8 +10,6 @@ import { ProfileCard } from '../components/ProfileCard';
 import { shortDate, summarizeProfile } from '../utils/profileSummary';
 import styles from './ProfilePage.module.css';
 
-// Figma 23 «Профіль»: the skin by the test, «Головне зараз», the components to look for and to
-// avoid, the local account and the ways to the test and the settings.
 export function ProfilePage() {
   const { content, storage } = useServices();
   const [account] = useState(() => loadAccount(storage));

@@ -4,20 +4,14 @@ import styles from './Card.module.css';
 
 type Props = {
   children?: ReactNode;
-  /** The title in the header bar of the card. */
   title?: ReactNode;
-  /** Color of the header bar. */
   tone?: Tone;
-  /** "dashed": an empty or optional block; "filled": the whole card takes the tone color. */
   variant?: 'plain' | 'dashed' | 'filled';
-  /** Fill color for variant "filled". */
   fill?: Tone;
   level?: 2 | 3;
   className?: string;
 };
 
-// A card (Figma "Картка"): paper, 2 px ink border, radius 14, an optional header bar.
-// With a title it is a labelled section, so screen readers can jump to it.
 export function Card({
   children,
   title,

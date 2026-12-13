@@ -6,13 +6,11 @@ import styles from './AnalysisLoader.module.css';
 const DURATION_MS = 2400;
 const STRIP = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] as const;
 
-/** False when the browser cannot animate or the person asked for reduced motion. */
 export function canAnimate(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** One digit window: a strip 0-9 that rolls to a fractional position, like an odometer. */
 function Digit({ position }: { position: number }) {
   return (
     <span className={styles.window}>
@@ -29,9 +27,6 @@ function Digit({ position }: { position: number }) {
 
 type Props = { onDone: () => void };
 
-// Figma 06 «Аналіз»: a slowly turning faint swirl over the whole screen (the title is for screen readers only), and the
-// digits rolling like counters from 0 to 100. The profile itself is computed instantly on the device;
-// this is a short pause, not a real progress of a server job.
 export function AnalysisLoader({ onDone }: Props) {
   const [value, setValue] = useState(0);
   const done = useRef(onDone);
@@ -45,7 +40,6 @@ export function AnalysisLoader({ onDone }: Props) {
     const tick = (time: number) => {
       start ??= time;
       const share = Math.min((time - start) / DURATION_MS, 1);
-      // ease-in-out: the counter speeds up, then settles on 100
       const eased = share < 0.5 ? 4 * share ** 3 : 1 - (-2 * share + 2) ** 3 / 2;
       setValue(eased * 100);
       if (share < 1) frame = requestAnimationFrame(tick);
@@ -55,7 +49,6 @@ export function AnalysisLoader({ onDone }: Props) {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Odometer: the ones roll ten times faster than the tens; 100 shows a "1" in front.
   const ones = value % 10;
   const tens = (value / 10) % 10;
   const full = value >= 99.5;

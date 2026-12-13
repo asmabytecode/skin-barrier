@@ -4,8 +4,6 @@ import { coverage } from '../coverage';
 import { normalizeIngredients } from '../normalizeIngredients';
 import { parseInci } from '../parseInci';
 
-// The fixtures F1-F7 of the plan (chapter 6): synthetic compositions on invented content.
-
 function analyse(text: string) {
   const parsed = parseInci(text);
   const result = normalizeIngredients(parsed.items, inciContent);

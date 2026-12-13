@@ -40,7 +40,6 @@ describe('evaluateSafety', () => {
       flags('pregnancy_or_planning', 'prescribed_derm_treatment', 'other_limits'),
     );
     expect(result.level).toBe('see_doctor');
-    // the order follows the enum, not the order of tapping
     expect(result.reasons).toEqual([
       'prescribed_derm_treatment',
       'pregnancy_or_planning',

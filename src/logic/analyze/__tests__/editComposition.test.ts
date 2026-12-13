@@ -23,9 +23,7 @@ describe('editing the composition', () => {
     const after = confirmPosition(items, fuzzy?.position ?? 0);
     expect(after.find((item) => item.matchType === 'fuzzy')?.confirmed).toBe(true);
     expect(after.filter((item) => !item.confirmed)).toEqual([]);
-    // the input is not changed
     expect(items.find((item) => item.matchType === 'fuzzy')?.confirmed).toBe(false);
-    // an exact position cannot be "confirmed" into anything else
     expect(confirmPosition(items, 1)).toEqual(items);
   });
 
@@ -87,7 +85,6 @@ describe('markReaction', () => {
     expect(result.profile.revision).toBe(3);
     expect(result.profile.updatedAt).toBe(NOW);
     expect(result.product.userReactions).toEqual([{ at: NOW, note: 'glycolic-acid, retinol' }]);
-    // the originals stay as they were
     expect(profile.reactionIngredients).toEqual(['retinol']);
     expect(product.userReactions).toEqual([]);
   });

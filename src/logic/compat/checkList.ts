@@ -3,8 +3,6 @@ import { compatSeverity } from './severity';
 import { sameSubject } from './subjects';
 import type { CompatContent, CompatContext, CompatResult, CompatSubject } from './types';
 
-// All pairs of a list of components, the most important first.
-
 export function checkList(
   subjects: readonly CompatSubject[],
   ctx: CompatContext,
@@ -23,6 +21,5 @@ export function checkList(
       if (a && b) results.push(checkPair(a, b, ctx, content));
     }
   }
-  // Array.prototype.sort is stable: equal severities keep the order of the pairs
   return results.sort((x, y) => compatSeverity(x.status) - compatSeverity(y.status));
 }

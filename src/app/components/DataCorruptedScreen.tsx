@@ -8,9 +8,6 @@ type Props = {
   onReset: () => void;
 };
 
-// Figma 25 «Дані пошкоджені»: shown instead of the app when saved data could not be read.
-// Nothing is erased silently: the user can download the raw data first, and reset needs a
-// second, explicit confirmation.
 export function DataCorruptedScreen({ onDownload, onReset }: Props) {
   const [confirming, setConfirming] = useState(false);
 

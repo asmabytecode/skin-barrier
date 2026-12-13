@@ -9,12 +9,10 @@ type Props = {
   doneIds: readonly string[];
   bundle: ContentBundle;
   products: readonly Product[];
-  /** Without it the list is read-only (a past day that is not being changed). */
   onToggle?: (stepId: string, done: boolean) => void;
   onOpen?: (stepId: string) => void;
 };
 
-// The steps of one routine as rows with check boxes (Figma "Рядок кроку").
 export function DaySteps({ routine, doneIds, bundle, products, onToggle, onOpen }: Props) {
   return (
     <ul className={styles.steps}>

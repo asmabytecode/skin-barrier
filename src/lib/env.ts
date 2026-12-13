@@ -2,26 +2,19 @@ import { z } from 'zod';
 import { contentPolicySchema, type ContentPolicy } from '@/schemas';
 import { err, ok, type Result } from './result';
 
-// Validation of VITE_* variables at startup. They are public (they end up in the bundle),
-// so there are no secrets here. Unset or empty values fall back to safe defaults.
-
 const flagSchema = z.enum(['true', 'false']);
 
 const rawEnvSchema = z.object({
   VITE_APP_ENV: z.enum(['development', 'preview', 'production']).default('development'),
   VITE_CONTENT_POLICY: contentPolicySchema.default('demo'),
-  // off while the reading is being worked on (2026-12-08): 'true' brings the photo screen back
   VITE_FEATURE_PHOTO_SCAN: flagSchema.default('false'),
   VITE_FEATURE_SIMPLIFY_AI: flagSchema.default('false'),
-  // Review mode: nothing is saved between visits, so every visit starts from the loading
-  // screen and the onboarding (decision 2026-11-26). On Vercel it is on unless set to false.
   VITE_FRESH_START: flagSchema.default('false'),
 });
 
 export type Env = {
   readonly appEnv: 'development' | 'preview' | 'production';
   readonly contentPolicy: ContentPolicy;
-  /** Keep the data in memory only: each visit starts from scratch (review mode). */
   readonly freshStart: boolean;
   readonly features: {
     readonly photoScan: boolean;
@@ -31,7 +24,6 @@ export type Env = {
 
 export type EnvError = {
   readonly code: 'INVALID_ENV';
-  /** Names of the broken variables (never their values). */
   readonly variables: readonly string[];
 };
 
@@ -43,7 +35,6 @@ const KEYS = [
   'VITE_FRESH_START',
 ] as const;
 
-// An empty value (as in .env.example) counts as "not set".
 function cleanEnv(raw: Readonly<Record<string, unknown>>): Record<string, string> {
   const cleaned: Record<string, string> = {};
   for (const key of KEYS) {

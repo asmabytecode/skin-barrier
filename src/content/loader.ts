@@ -6,12 +6,8 @@ import { CONTENT_FILES } from './files';
 import { applyContentPolicy } from './policy';
 import { CONTENT_VERSION } from './version';
 
-// Results are values, not exceptions (see the Result type in lib). The content layer may not
-// import lib, so this tiny local shape is used instead.
 export type ContentLoadError = {
-  /** File name, for example 'ingredients.json'. */
   readonly file: string;
-  /** Path of the broken field inside the file, for example 'items.0.reviewStatus'. */
   readonly path: string;
   readonly message: string;
 };
@@ -26,7 +22,6 @@ export type ParseResult =
 
 const containerSchema = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item) });
 
-/** Validates all container files with zod. No policy is applied (the audit needs everything). */
 export function parseContentFiles(raw: Readonly<Record<string, unknown>>): ParseResult {
   const collected: Record<string, unknown> = {};
   for (const entry of CONTENT_FILES) {

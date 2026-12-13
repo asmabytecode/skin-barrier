@@ -11,7 +11,6 @@ export function StoreProvider({ store, children }: ProviderProps) {
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
-/** The store itself, for code that needs getState() (not for rendering). */
 export function useAppStoreApi(): AppStore {
   const store = useContext(StoreContext);
   if (!store) {
@@ -20,7 +19,6 @@ export function useAppStoreApi(): AppStore {
   return store;
 }
 
-/** Reads a part of the state and re-renders when it changes. */
 export function useAppStore<T>(selector: (state: AppState) => T): T {
   return useStore(useAppStoreApi(), selector);
 }

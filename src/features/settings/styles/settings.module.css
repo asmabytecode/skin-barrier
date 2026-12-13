@@ -2,7 +2,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  /* the layout already pads the page */
+
   padding: 0;
 }
 
@@ -20,7 +20,6 @@
   text-transform: uppercase;
 }
 
-/* the round back mark of the design; the text after / keeps screen readers quiet */
 .back::before {
   content: '\2039' / '';
   display: inline-flex;

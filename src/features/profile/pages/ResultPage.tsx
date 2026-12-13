@@ -16,15 +16,11 @@ import { optionLabel } from '../utils/labels';
 import { shortDate, summarizeProfile } from '../utils/profileSummary';
 import styles from './ResultPage.module.css';
 
-// Service notes: the ids come from the algorithm, the interface texts from i18n.
 const NOTE_KEYS: Record<ProfileNote, MessageKey> = {
   type_unsure_retest: 'profile.noteTypeUnsureRetest',
   suggest_cycle_diary: 'profile.noteSuggestCycleDiary',
 };
 
-// Figma 07 «Результат тесту» (and 07 see_doctor): the proposed profile in one card, «Головне
-// зараз» opening the details (07c), what to look for and what to avoid. It is saved only when
-// the user goes on to the routine.
 export function ResultPage() {
   const { content, clock } = useServices();
   const { built, confirm } = useProfileBuilder();
@@ -72,10 +68,8 @@ export function ResultPage() {
   const seeDoctor = analysis.mode === 'see_doctor' || analysis.mode === 'emergency';
   const hasNotes = analysis.notes.length > 0 || analysis.minorMode;
 
-  // The first confirmed profile leads to the question about the care the user already has.
   const nextPath = careScenario === null ? '/care' : '/routine';
 
-  // Someone without an account is first offered one; the result is saved either way.
   const onNext = () => {
     if (!email) {
       setOfferAccount(true);
@@ -88,12 +82,10 @@ export function ResultPage() {
   const leaveOffer = (toLogin: boolean) => {
     setLeaving(true);
     confirm();
-    // "replace" takes the dialog's own history entry.
     if (toLogin) navigate('/login', { replace: true, state: { next: nextPath } });
     else navigate(nextPath, { replace: true });
   };
 
-  // Leaving without saving: the answers are dropped and the saved profile (if any) stays as it was.
   const discard = () => {
     setLeaving(true);
     store.getState().actions.testDraft.clear();

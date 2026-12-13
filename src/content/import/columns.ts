@@ -1,6 +1,3 @@
-// Column titles of the three tables. They are what the cosmetologist sees, so they are Ukrainian.
-// Changing a title here means changing the header of the CSV file too (a test checks both).
-
 export const INGREDIENT_COLUMNS = {
   id: 'id',
   inci: 'INCI',
@@ -53,5 +50,4 @@ export const GROUP_COLUMNS = {
   note: 'Примітка',
 } as const;
 
-/** Columns that may stay out of a table (everything else must be in the header). */
 export const OPTIONAL_COLUMNS: ReadonlySet<string> = new Set(['id', 'Примітка']);

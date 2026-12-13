@@ -8,14 +8,10 @@ type Props = {
   text: string;
   icon?: IconName;
   tone?: Tone;
-  /** A button with the way out ("Вставити склад текстом"). */
   action?: ReactNode;
-  /** An error is announced at once; other states are polite. */
   role?: 'alert' | 'status';
 };
 
-// One system state (Figma 25): no camera, recognition unavailable, offline, damaged data.
-// A card with a colored bar, an icon line and a way out, so nothing ends in a dead end.
 export function StateView({
   title,
   text,
@@ -39,7 +35,6 @@ export function StateView({
 
 type EmptyProps = { title: string; text?: string; children?: ReactNode };
 
-// "Тут поки порожньо": a dashed block with a title in Dela Gothic One.
 export function EmptyState({ title, text, children }: EmptyProps) {
   return (
     <div className={styles.empty} role="status">
@@ -50,7 +45,6 @@ export function EmptyState({ title, text, children }: EmptyProps) {
   );
 }
 
-// The loading state: a quiet line instead of a spinner.
 export function LoadingState({ label }: { label: string }) {
   return (
     <p className={styles.loading} role="status">

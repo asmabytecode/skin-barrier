@@ -1,5 +1,3 @@
-/* Covers the app for 4.3 s, then fades in 0.5 s and stops catching taps (the author asked for
-   a calm, several times slower logo animation). */
 .splash {
   position: fixed;
   inset: 0;
@@ -12,10 +10,9 @@
   align-items: center;
   justify-content: center;
   min-height: 100dvh;
-  padding-bottom: 40px; /* Figma: the logo sits a little above the centre */
+  padding-bottom: 40px;
 }
 
-/* The icon and the wordmark share one place: the first turns into the second. */
 .logo {
   display: grid;
   place-items: center;

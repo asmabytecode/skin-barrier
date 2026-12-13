@@ -1,10 +1,5 @@
 import type { Frequency, Product, Routine, RoutineStep } from '@/types';
 
-// "Add to the routine": the product takes the free step of its category when there is one
-// (a step the user still had to choose), otherwise it is added at the end. Sunscreen belongs
-// to the morning only, so it is not added to the evening. A product that is already in the
-// slot is not added twice.
-
 export function canAttach(routine: Routine, product: Pick<Product, 'id' | 'category'>): boolean {
   if (product.category === 'sunscreen' && routine.slot === 'pm') return false;
   return !routine.steps.some((step) => step.productId === product.id);

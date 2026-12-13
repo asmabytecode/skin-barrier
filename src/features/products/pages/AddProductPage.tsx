@@ -37,9 +37,6 @@ const SOURCES: Record<Mode, CompositionSource> = {
   name: 'unknown',
 };
 
-// "Додати засіб": a name and a category are required; the composition comes by pasting a
-// text, by picking components, or not at all (then the product is "Потрібен склад" and it is
-// never analysed). The label photo is announced but not available yet.
 export function AddProductPage() {
   const goBack = useBack('/care/products');
   const { content, ids, clock } = useServices();
@@ -83,7 +80,6 @@ export function AddProductPage() {
     const product = build();
     const { actions, routine } = store.getState();
     actions.products.add(product);
-    // With a time of day the product takes its step, so the diary shows it as chosen.
     const target = routine.find((entry) => entry.slot === product.slot);
     if (target) {
       const frequency = product.frequency ?? 'daily';

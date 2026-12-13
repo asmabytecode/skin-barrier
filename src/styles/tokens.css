@@ -1,24 +1,16 @@
-/* Design tokens of Skinread, design «Ранковий туман» (Figma "Skinread · Плакат", variables of the
-   collection "колір", mode «Ранковий туман»; type styles of the page "Стилі").
-   This is the only file allowed to contain raw color values. Change values here, never in modules.
-   Every token and its origin is listed in docs/design/DESIGN_SYSTEM.md.
-   Contrast is checked by src/styles/__tests__/tokens.test.ts (text 4.5:1, controls 3:1). */
 :root {
   color-scheme: light;
 
-  /* ── palette: five colors, nothing else ─────────────────────────────── */
-  --color-paper: #eef0eb; /* background of every screen */
-  --color-ink: #1f2b33; /* text, filled buttons, 2px borders */
-  --color-eucalyptus: #3e6b60; /* Diary, "may fit"; text on it is paper */
-  --color-apricot: #e0a46f; /* Scanner, "caution"; plate background only, text on it is ink */
-  --color-lavender: #b9b0dc; /* Profile, accents; plate background only, text on it is ink */
+  --color-paper: #eef0eb;
+  --color-ink: #1f2b33;
+  --color-eucalyptus: #3e6b60;
+  --color-apricot: #e0a46f;
+  --color-lavender: #b9b0dc;
 
-  /* derived from ink (Figma: ink 68%, ink 55%) */
-  --color-ink-muted: rgb(31 43 51 / 68%); /* secondary text on paper only */
-  --color-overlay: rgb(31 43 51 / 55%); /* dim layer under sheets and dialogs */
-  --color-decor: rgb(224 164 111 / 24%); /* apricot 24%: faint background patterns only */
+  --color-ink-muted: rgb(31 43 51 / 68%);
+  --color-overlay: rgb(31 43 51 / 55%);
+  --color-decor: rgb(224 164 111 / 24%);
 
-  /* ── roles: modules use these names ─────────────────────────────────── */
   --color-bg: var(--color-paper);
   --color-surface: var(--color-paper);
   --color-text: var(--color-ink);
@@ -27,45 +19,38 @@
   --color-on-eucalyptus: var(--color-paper);
   --color-on-apricot: var(--color-ink);
   --color-on-lavender: var(--color-ink);
-  --color-line: var(--color-ink); /* borders and rules are full ink, 2px */
+  --color-line: var(--color-ink);
   --color-focus: var(--color-ink);
 
-  /* section colors: the active tab and the section bars take the color of their section */
   --color-section-diary: var(--color-eucalyptus);
   --color-section-scan: var(--color-apricot);
   --color-section-profile: var(--color-lavender);
 
-  /* no shadows in the poster style: flat shapes and 2px ink borders */
-
-  /* ── lines ──────────────────────────────────────────────────────────── */
   --border-width: 2px;
-  --border-width-thin: 1px; /* dashed cards, rules inside lists */
+  --border-width-thin: 1px;
   --control-border-width: 2px;
 
-  /* ── spacing: rhythm of 4 ───────────────────────────────────────────── */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-page: 20px; /* side margins of a screen */
+  --space-page: 20px;
   --page-top: calc(var(--space-4) + env(safe-area-inset-top));
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
   --grid-gutter: 11px;
 
-  /* ── radii (Figma: plate 4–8, button 10, card 14, sheet 28) ─────────── */
-  --radius-xs: 4px; /* tags, checkbox */
+  --radius-xs: 4px;
   --radius-plate: 8px;
   --radius-sm: 8px;
   --radius-button: 10px;
-  --radius-md: 10px; /* option rows and fields */
+  --radius-md: 10px;
   --radius-card: 14px;
   --radius-lg: 14px;
-  --radius-sheet: 28px; /* top corners of a sheet */
+  --radius-sheet: 28px;
   --radius-pill: 999px;
 
-  /* ── type ───────────────────────────────────────────────────────────── */
   --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
   --font-accent: 'Dela Gothic One', 'Arial Black', sans-serif;
   --font-text: 'Wix Madefor Text', system-ui, sans-serif;
@@ -78,48 +63,46 @@
   --font-weight-bold: 700;
   --font-weight-black: 900;
 
-  /* display: Sofia Sans Extra Condensed Black, upper case */
-  --font-size-display-xl: 5.25rem; /* 84 / 76 */
+  --font-size-display-xl: 5.25rem;
   --line-height-display-xl: 0.905;
-  --font-size-display-l: 3.5rem; /* 56 / 52 */
+  --font-size-display-l: 3.5rem;
   --line-height-display-l: 0.929;
-  --font-size-display-m: 2.125rem; /* 34 / 34 */
+  --font-size-display-m: 2.125rem;
   --line-height-display-m: 1;
-  /* accent: Dela Gothic One */
-  --font-size-accent-l: 1.5rem; /* 24 / 28 */
+
+  --font-size-accent-l: 1.5rem;
   --line-height-accent-l: 1.167;
-  --font-size-accent-m: 1rem; /* 16 / 20 */
+  --font-size-accent-m: 1rem;
   --line-height-accent-m: 1.25;
-  --font-size-accent-s: 0.75rem; /* 12 / 16: tags and stamps */
+  --font-size-accent-s: 0.75rem;
   --line-height-accent-s: 1.333;
-  /* text: Wix Madefor Text */
-  --font-size-text-l: 1.0625rem; /* 17 / 24 */
+
+  --font-size-text-l: 1.0625rem;
   --line-height-text-l: 1.412;
-  --font-size-text-m: 0.9375rem; /* 15 / 22 */
+  --font-size-text-m: 0.9375rem;
   --line-height-text-m: 1.467;
-  --font-size-text-s: 0.8125rem; /* 13 / 18 */
+  --font-size-text-s: 0.8125rem;
   --line-height-text-s: 1.385;
-  --font-size-button: 1rem; /* 16 / 20, SemiBold */
+  --font-size-button: 1rem;
   --line-height-button: 1.25;
-  /* labels: Wix Madefor Text Medium, upper case */
-  --font-size-label: 0.6875rem; /* 11, tracking 0.8 */
+
+  --font-size-label: 0.6875rem;
   --letter-spacing-label: 0.8px;
-  --font-size-ornament: 0.5625rem; /* 9 / 13: decorative "newspaper" text, aria-hidden only */
+  --font-size-ornament: 0.5625rem;
   --line-height-ornament: 1.444;
 
-  /* plain sizes for text that has no named style (lists, notes) */
-  --font-size-caption: 0.75rem; /* 12 */
-  --font-size-footnote: 0.8125rem; /* 13 */
-  --font-size-link: 0.9375rem; /* 15 */
-  --font-size-sm: 1rem; /* 16 */
-  --font-size-md: 1rem; /* 16 */
-  --font-size-option: 1.0625rem; /* 17 */
-  --font-size-lg: 1.25rem; /* 20 */
-  --font-size-title: 1.375rem; /* 22 */
-  --font-size-xl: 2.125rem; /* 34: screen title, now display M */
-  --font-size-hero: 3.5rem; /* 56: display L */
-  --font-size-display: 5.25rem; /* 84: analysis percent, display XL */
-  --font-size-unit: 2.125rem; /* 34 */
+  --font-size-caption: 0.75rem;
+  --font-size-footnote: 0.8125rem;
+  --font-size-link: 0.9375rem;
+  --font-size-sm: 1rem;
+  --font-size-md: 1rem;
+  --font-size-option: 1.0625rem;
+  --font-size-lg: 1.25rem;
+  --font-size-title: 1.375rem;
+  --font-size-xl: 2.125rem;
+  --font-size-hero: 3.5rem;
+  --font-size-display: 5.25rem;
+  --font-size-unit: 2.125rem;
   --line-height: 1.375;
   --line-height-footnote: 1.385;
   --line-height-title: 1;
@@ -127,12 +110,11 @@
   --letter-spacing-title: 0;
   --letter-spacing-caption: 0.8px;
 
-  /* ── sizes ──────────────────────────────────────────────────────────── */
   --tap-target: 44px;
   --button-height: 52px;
   --nav-height: 64px;
   --content-width: 42rem;
-  --screen-width: 393px; /* the Figma frame */
+  --screen-width: 393px;
   --control-size: 24px;
   --checkbox-size: 24px;
   --icon-size: 24px;

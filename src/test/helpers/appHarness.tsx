@@ -24,9 +24,6 @@ import {
 import { inciContent } from '../data/inciFixtures';
 import { TestProviders } from './TestProviders';
 
-// The whole app on a memory router with fake services, the real questionnaire and the invented
-// ingredient fixtures (tests/fixtures/inci-content.json), for the screens of stage 8.
-
 export const APP_NOW = Date.UTC(2026, 0, 5, 12);
 
 export function appBundle(): ContentBundle {
@@ -67,9 +64,7 @@ type Options = {
   routines?: Routine[];
   journal?: JournalEntry[];
   settings?: Partial<Settings>;
-  /** The moment of the fake clock; without it the clock stands at 0 (as before stage 10). */
   now?: number;
-  /** Fakes that replace the default ones (a label reader, photos, the photo switch...). */
   services?: Partial<Services>;
 };
 

@@ -1,9 +1,5 @@
 import type { Ingredient, IngredientGroup } from '@/types';
 
-// Names for the screens. The content may have no Ukrainian name yet: the INCI name is the
-// fallback for an ingredient, and a group with no name gives null (the screen says
-// "Інформація готується").
-
 const filled = (value: string | null | undefined): value is string =>
   value !== null && value !== undefined && value.trim() !== '';
 

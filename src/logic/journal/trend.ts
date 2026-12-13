@@ -3,11 +3,6 @@ import { dayStartMs, utcDate, DAY_MS } from './dates';
 import { isCalendarDay } from './calendar';
 import { SYMPTOM_KEYS, type SymptomKey } from './symptoms';
 
-// The line of one symptom over the last days, and the dates that may explain a change.
-// A day with no entry is a GAP (`null`), never a zero: "no entry" does not mean "no symptom".
-// A real answer "0, none" is a value.
-
-/** How many days the chart shows. */
 export const TREND_DAYS = 30;
 
 export type TrendPoint = {
@@ -20,23 +15,16 @@ export type TrendEventKind = 'new_product' | 'routine_change';
 export type TrendEvent = {
   date: string;
   kind: TrendEventKind;
-  /** The products an entry marked as new on that day (empty for a routine change). */
   productIds: string[];
-  /** The text of the routine change, as the user wrote it (empty for a new product). */
   note: string;
 };
 
-/** The `days` days that end on `endDate`, oldest first. Nothing for a date that is not a day. */
 export function windowDates(endDate: string, days: number = TREND_DAYS): string[] {
   if (!isCalendarDay(endDate) || days < 1) return [];
   const end = dayStartMs(endDate);
   return Array.from({ length: days }, (_, index) => utcDate(end - (days - 1 - index) * DAY_MS));
 }
 
-/**
- * One point per day of the window. When one day has several entries, the one added last that
- * has the symptom wins (the later answer corrects the earlier one).
- */
 export function trendSeries(
   entries: readonly JournalEntry[],
   symptom: SymptomKey,
@@ -53,10 +41,6 @@ export function trendSeries(
 
 export type TrendRun = { index: number; value: Intensity }[];
 
-/**
- * The runs of days that follow each other and all have a value. A day with no entry ends a run,
- * so a line is never drawn through a gap, and a gap is never drawn as a zero.
- */
 export function runsOf(series: readonly TrendPoint[]): TrendRun[] {
   const runs: TrendRun[] = [];
   let run: TrendRun = [];
@@ -72,15 +56,10 @@ export function runsOf(series: readonly TrendPoint[]): TrendRun[] {
   return runs;
 }
 
-/** How many days of the window have a value. */
 export function recordedDays(series: readonly TrendPoint[]): number {
   return series.filter((point) => point.value !== null).length;
 }
 
-/**
- * The days of the window on which an entry says a new product was started, or the routine was
- * changed. One event of each kind per day, the products of that day joined, oldest first.
- */
 export function trendEvents(
   entries: readonly JournalEntry[],
   endDate: string,
@@ -118,10 +97,6 @@ export function trendEvents(
   );
 }
 
-/**
- * The symptom noted on most days of the window: the chart opens with it. Ties go to the first in
- * the order of the form. null when no symptom was noted in the window.
- */
 export function mostRecordedSymptom(
   entries: readonly JournalEntry[],
   endDate: string,

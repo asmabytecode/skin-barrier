@@ -23,15 +23,10 @@ import type { RoutineConfig } from '../config';
 import type { ProfileAnalysis } from '../profile';
 import { bySlotOrder, categoriesInSlots, type RoutineEntry } from './routineProducts';
 
-// The checks of the whole routine. Each one returns candidates; analyzeRoutine merges the ones
-// that are the same observation seen twice (the morning and the evening), puts them in order and
-// gives them ids. A check never writes a sentence: ids and keys only.
-
 export type Candidate = {
   kind: ObservationKind;
   severity: ObservationSeverity;
   templateId: string;
-  /** Candidates with the same merge key are one observation. */
   merge: string;
   params: Record<string, string[]>;
   productIds: string[];
@@ -50,7 +45,6 @@ export type CheckContext = {
 
 const unique = <T>(values: readonly T[]): T[] => [...new Set(values)];
 
-/** The positions the analysis may rely on: recognised and not waiting for a confirmation. */
 function confirmed(items: readonly ParsedIngredient[]): ParsedIngredient[] {
   return items.filter((item) => item.matchType !== 'unknown' && !isPossible(item));
 }
@@ -59,13 +53,11 @@ function itemsOf(product: Product, content: AnalyzeContent): ParsedIngredient[] 
   return needsComposition(product) ? [] : resolveComposition(product, content).ingredients;
 }
 
-// ---- 1. Personal restrictions: reactions the person told us about ----
 export function personalChecks({ entries, profile, analysis, content }: CheckContext): Candidate[] {
   const found: Candidate[] = [];
   for (const { product, slots } of entries) {
     const drafts = personalRestrictions(itemsOf(product, content), profile, analysis, content);
     for (const draft of drafts) {
-      // an unconfirmed fuzzy match is only "possible": the routine analysis leaves it to the check of the product
       if (draft.possible) continue;
       found.push({
         kind: 'personal_restriction',
@@ -92,7 +84,6 @@ export function personalChecks({ entries, profile, analysis, content }: CheckCon
   return found;
 }
 
-// ---- 2. Conflicts between products ----
 type Hit = {
   result: CompatResult;
   ingredients: Set<string>;
@@ -116,12 +107,6 @@ function subjectsOf(items: readonly ParsedIngredient[], slots: readonly Slot[]):
   return subjects;
 }
 
-/**
- * Every pair of products against each other: the components of one against the components of the
- * other, with the slots the products stand in (a rule that holds in one slot only is not applied
- * to a morning product and an evening product). One observation for a pair of products: the most
- * important rule that was found; the rest of the pair stays visible in the check of a product.
- */
 export function conflictChecks({ entries, profile, content }: CheckContext): Candidate[] {
   const ctx = { profile: { conditions: profile.conditions, reactions: profile.reactions } };
   const found: Candidate[] = [];
@@ -178,15 +163,11 @@ export function conflictChecks({ entries, profile, content }: CheckContext): Can
   return found;
 }
 
-// ---- 3 and 4. Active products ----
-
-/** Ids of the groups the content marks as "active". Not marked: nothing is guessed. */
 const activeGroupIds = (content: AnalyzeContent): Set<string> =>
   new Set(
     content.ingredientGroups.filter((group) => group.active === true).map((group) => group.id),
   );
 
-/** The active groups in a product (only recognised, confirmed positions). */
 function activeGroupsOf(
   product: Product,
   active: ReadonlySet<string>,
@@ -199,10 +180,6 @@ function activeGroupsOf(
   );
 }
 
-/**
- * A product counts as "active" when it has a component of a group marked active in the content,
- * or when the person put it in the category "exfoliant" (their own word for it).
- */
 export function manyActivesChecks({
   entries,
   profile,
@@ -234,7 +211,6 @@ export function manyActivesChecks({
   return found;
 }
 
-/** The same active group in two or more products of the routine. */
 export function duplicateChecks({ entries, content }: CheckContext): Candidate[] {
   const found: Candidate[] = [];
   for (const group of content.ingredientGroups) {
@@ -259,10 +235,6 @@ export function duplicateChecks({ entries, content }: CheckContext): Candidate[]
   return found;
 }
 
-// ---- 5. Missing base steps ----
-
-// The steps the base routine of the spec has: the morning cleanser is "if needed", so it is not
-// asked for; sunscreen is the morning only.
 export const REQUIRED_BASE_STEPS: Readonly<Record<Slot, readonly ProductCategory[]>> = {
   am: ['moisturizer', 'sunscreen'],
   pm: ['cleanser', 'moisturizer'],
@@ -294,7 +266,6 @@ export function missingBaseChecks({ routines, products }: CheckContext): Candida
   return found;
 }
 
-// ---- 6. Wishes ("I want to avoid ...") ----
 export function preferenceChecks({ entries, analysis, content }: CheckContext): Candidate[] {
   const found: Candidate[] = [];
   for (const { product, slots } of entries) {
@@ -318,7 +289,6 @@ export function preferenceChecks({ entries, analysis, content }: CheckContext): 
   return found;
 }
 
-// ---- 7. Products the analysis could not read ----
 export function incompleteChecks({ entries, content }: CheckContext): Candidate[] {
   const found: Candidate[] = [];
   for (const { product, slots } of entries) {
@@ -344,7 +314,6 @@ export function incompleteChecks({ entries, content }: CheckContext): Candidate[
   return found;
 }
 
-// ---- 8. A prescription or another medical note ----
 export function doctorChecks({ analysis }: CheckContext): Candidate[] {
   return analysis.restrictions.medicalNotes.map((note): Candidate => ({
     kind: 'doctor_note',

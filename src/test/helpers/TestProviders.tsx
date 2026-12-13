@@ -9,7 +9,6 @@ type Props = {
   store?: AppStore;
 };
 
-// Wraps a component in the same providers the real app has, filled with fakes.
 export function TestProviders({ children, services, store }: Props) {
   return (
     <ServicesProvider services={services ?? createTestServices()}>

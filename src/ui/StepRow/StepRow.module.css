@@ -84,7 +84,6 @@
   flex: none;
 }
 
-/* a done step: crossed out and quieter */
 .crossed .name,
 .crossed .detail {
   color: var(--color-text-muted);

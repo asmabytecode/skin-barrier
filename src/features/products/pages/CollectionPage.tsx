@@ -11,7 +11,6 @@ import styles from '../styles/products.module.css';
 const dayOf = (iso: string) =>
   new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
 
-/** Newest day first; inside a day the saved order stays. */
 function byDay(products: readonly Product[]): [string, Product[]][] {
   const days = new Map<string, Product[]>();
   for (const product of [...products].sort((a, b) =>
@@ -23,7 +22,6 @@ function byDay(products: readonly Product[]): [string, Product[]][] {
   return [...days];
 }
 
-// "Мої засоби": the collection, grouped by the day of adding. A product with only a name has the status "Потрібен склад".
 export function CollectionPage() {
   const goBack = useBack('/scan');
   const products = useAppStore((state) => state.products);
@@ -45,7 +43,6 @@ export function CollectionPage() {
                 <div className={styles.row}>
                   <ProductThumb productId={product.id} />
                   <div className={styles.rowText}>
-                    {/* the link covers the whole card; the brand stays plain text */}
                     <Link to={`/care/products/${product.id}`} className={styles.rowName}>
                       {product.name}
                     </Link>

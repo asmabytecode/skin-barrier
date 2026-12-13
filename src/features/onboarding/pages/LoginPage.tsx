@@ -9,15 +9,12 @@ import { Button, Header, TextInput } from '@/ui';
 import { validateLogin, type LoginErrors } from '../utils/loginForm';
 import styles from '../styles/onboarding.module.css';
 
-// The local account (see @/lib/account): without one on this device the form creates it, otherwise
-// it signs in. Guest mode stays as before.
 export function LoginPage() {
   const navigate = useNavigate();
   const { storage } = useServices();
   const completed = useAppStore((state) => state.onboarding.completed);
   const back = useBack(completed ? '/profile' : '/onboarding');
   const hasProfile = useAppStore((state) => state.profile !== null);
-  // Set by the offer after the test: where the person was going.
   const next = (useLocation().state as { next?: string } | null)?.next;
   const goBack = next ? () => navigate(next, { replace: true }) : back;
   const after = next ?? (hasProfile ? '/' : '/test');
@@ -32,7 +29,6 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<MessageKey | null>(null);
 
-  // After the first attempt the hints follow the typing, so they disappear once fixed.
   const update = (nextEmail: string, nextPassword: string) => {
     setFailure(null);
     if (checked) setErrors(validateLogin(nextEmail, nextPassword));
@@ -118,7 +114,6 @@ export function LoginPage() {
             update(email, value);
           }}
         />
-        {/* lets the keyboard's "enter" send the form */}
         <button type="submit" hidden />
       </form>
       {failure ? <p role="alert">{t(failure)}</p> : null}

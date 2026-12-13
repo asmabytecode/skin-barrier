@@ -3,13 +3,10 @@ import { Button } from '@/ui';
 import styles from './EmergencyScreen.module.css';
 
 type Props = {
-  /** The approved text from content; null while it is not there. */
   message: string | null;
   onAcknowledge: () => void;
 };
 
-// Only the emergency message, the number and one button. Nothing else is shown until the user
-// confirms that they have read it.
 export function EmergencyScreen({ message, onAcknowledge }: Props) {
   return (
     <main className={styles.page}>

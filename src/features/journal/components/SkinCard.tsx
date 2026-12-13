@@ -13,9 +13,7 @@ const CYCLE_PERIODS: readonly JournalCyclePeriod[] = [
   'other_phase',
   'unknown',
 ];
-/** The note on the diary card is short (the ТЗ asks for 280 characters). */
 export const NOTE_MAX = 280;
-/** A symptom ticked on the card counts as "moderate" (2): the same level the journal suggestion uses. */
 const MARKED = 2;
 
 type Props = {
@@ -23,13 +21,9 @@ type Props = {
   entry: JournalEntry | null;
   visibility: JournalFieldVisibility;
   onChange: (patch: EntryPatch) => void;
-  /** Folds the card away (the diary of today). */
   onCollapse?: () => void;
 };
 
-// «Як шкіра сьогодні?» (Figma 09 вечір): how the skin feels, what was noticed and a short note.
-// Every tap is saved at once. The cycle and shaving fields appear only when they are switched on
-// for this person; nothing here depends on sex.
 export function SkinCard({ date, entry, visibility, onChange, onCollapse }: Props) {
   const symptoms = entry?.symptoms ?? {};
   const isMarked = (key: SymptomKey) => (symptoms[key] ?? 0) > 0;

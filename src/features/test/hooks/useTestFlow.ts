@@ -18,14 +18,6 @@ function applyScope(list: Question[], scopeKey: string): Question[] {
   return list.filter((question) => ids.includes(question.id));
 }
 
-/**
- * The state machine of the test screen. Everything is saved to the store after each answer
- * (testDraft), so a reload returns to the same question.
- *
- * "Finished" is `startedAt` set and `currentQuestionId` null (the draft keeps the raw answers
- * from which the profile is built).
- * `scope` limits the test to some question ids ("change this group" on the profile screen).
- */
 export function useTestFlow(scope: readonly string[] | null = null) {
   const { content, clock } = useServices();
   const store = useAppStoreApi();
@@ -33,7 +25,6 @@ export function useTestFlow(scope: readonly string[] | null = null) {
 
   const questions = content.bundle.questionnaire;
   const answers = draft.answers;
-  // With a scope only some questions are asked (changing one group on the profile screen).
   const scopeKey = scope ? scope.join(',') : '';
   const visible = useMemo(
     () => applyScope(getVisibleQuestions(questions, answers), scopeKey),
@@ -48,7 +39,6 @@ export function useTestFlow(scope: readonly string[] | null = null) {
     : (visible.find((q) => q.id === draft.currentQuestionId) ?? visible[0] ?? null);
   const index = current ? visible.indexOf(current) : -1;
 
-  // Read the latest draft from the store: several calls can happen before React re-renders.
   const freshAnswers = () => store.getState().testDraft.answers;
 
   const save = (patch: Partial<TestDraft>) => {
@@ -64,7 +54,6 @@ export function useTestFlow(scope: readonly string[] | null = null) {
   const finish = (finalAnswers: TestDraft['answers']) => {
     const result = validateAnswers(questions, finalAnswers);
     const target = result.missingRequired[0] ?? result.invalid[0]?.questionId;
-    // Something required is missing (for example the questionnaire changed): go back to it.
     save({ currentQuestionId: target ?? null });
   };
 
@@ -92,7 +81,6 @@ export function useTestFlow(scope: readonly string[] | null = null) {
     save({ answers: next, currentQuestionId: current.id });
   };
 
-  // For a question of type "text": the whole answer is the text.
   const setText = (text: string) => {
     if (!current) return;
     save({ answers: { ...freshAnswers(), [current.id]: text }, currentQuestionId: current.id });

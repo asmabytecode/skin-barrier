@@ -3,11 +3,6 @@ import { checkPair, compatSeverity, type CompatContent, type CompatSubject } fro
 import type { Draft } from '../types';
 import { isPossible, newDraft } from '../types';
 
-// Step 5. Conflicts with the routine: every component of the product against every component of
-// the other products that stand in the routine. Only "caution" and "not recommended for the
-// profile" results are reported ("no rule" never means "safe", and it is not reported either).
-// Pairs inside the product itself are not looked at: a composition is made as a whole.
-
 type Entry = { subject: CompatSubject; possible: boolean };
 
 function subjectsOf(items: readonly ParsedIngredient[], slots?: readonly Slot[]): Entry[] {
@@ -17,7 +12,6 @@ function subjectsOf(items: readonly ParsedIngredient[], slots?: readonly Slot[])
     const key = `${kind}:${id}`;
     const known = seen.get(key);
     if (known) {
-      // one confirmed position makes the whole subject confirmed
       known.possible = known.possible && possible;
       return;
     }
@@ -34,7 +28,6 @@ function subjectsOf(items: readonly ParsedIngredient[], slots?: readonly Slot[])
   return entries;
 }
 
-/** The slots a product stands in, from the routine. */
 function slotsInRoutine(routines: readonly Routine[], productId: string): Slot[] {
   return routines
     .filter((routine) => routine.steps.some((step) => step.productId === productId))
@@ -66,7 +59,6 @@ export function routineConflicts(
     const other = products.find((entry) => entry.id === otherId);
     if (!other) continue;
     const otherSlots = slotsInRoutine(routines, otherId);
-    // the other product's unconfirmed positions are not a basis for a conflict
     const theirs = subjectsOf(
       other.ingredients.filter((item) => !isPossible(item)),
       otherSlots,
@@ -101,6 +93,5 @@ export function routineConflicts(
       }
     }
   }
-  // the most important first; the sort is stable, so equal severities keep the order found
   return found.sort((x, y) => x.severity - y.severity).map((entry) => entry.draft);
 }

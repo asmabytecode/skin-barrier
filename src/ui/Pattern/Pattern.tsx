@@ -6,14 +6,10 @@ export type PatternKind = 'checker' | 'waves' | 'swirl';
 
 type Props = {
   kind: PatternKind;
-  /** The swirl turns slowly (off under "reduce motion", see reset.css). */
   animated?: boolean;
   className?: string;
 };
 
-// The three graphic patterns of the poster style (Figma page "Декор"): a checker strip, waves and
-// a swirl. Pure decoration: always hidden from screen readers, color = currentColor, so a parent
-// sets it with a color token (ink on paper, paper on eucalyptus).
 export function Pattern({ kind, animated = false, className }: Props) {
   const id = useId();
   const classes = [styles.pattern, styles[kind], animated ? styles.animated : '', className ?? '']
@@ -21,7 +17,6 @@ export function Pattern({ kind, animated = false, className }: Props) {
     .join(' ');
 
   if (kind === 'checker') {
-    // 10 px squares, two rows tall per tile, repeated across any width (Figma "Патерн/Шахівниця").
     return (
       <svg className={classes} aria-hidden="true" focusable="false" data-pattern={kind}>
         <defs>

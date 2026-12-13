@@ -10,7 +10,6 @@ export const STORAGE_KEY = 'skinbarrier:v1';
 
 export type AppStore = StoreApi<AppState>;
 
-/** The part of the state that is saved (everything except `actions` and `persistence`). */
 export function pickPersisted(state: AppState): PersistedState {
   return {
     onboarding: state.onboarding,
@@ -27,7 +26,6 @@ export function pickPersisted(state: AppState): PersistedState {
   };
 }
 
-// The same four actions for every list of records that have an `id`.
 function makeCollection<T extends { id: string }>(
   read: () => T[],
   write: (items: T[]) => void,
@@ -51,15 +49,6 @@ function sameStatus(a: PersistenceStatus, b: PersistenceStatus): boolean {
   return true;
 }
 
-/**
- * The application store: Zustand + persist into the given StorageAdapter.
- *
- * Safety rules:
- * - saved data is validated with zod; if it cannot be read, nothing is overwritten
- *   (writes are paused) until the user downloads a copy and chooses "reset";
- * - if the storage is unavailable or full, the app keeps working in memory
- *   (persistence.kind === 'memory_only').
- */
 export function createAppStore(adapter: StorageAdapter, key: string = STORAGE_KEY): AppStore {
   let status: PersistenceStatus = { kind: 'ok' };
   let lastRaw: string | null = null;
@@ -68,7 +57,6 @@ export function createAppStore(adapter: StorageAdapter, key: string = STORAGE_KE
   const setStatus = (next: PersistenceStatus) => {
     if (sameStatus(status, next)) return;
     status = next;
-    // Before the store exists (during hydration) the status is picked up by `merge` below.
     ref.store?.setState({ persistence: next });
   };
 
@@ -84,14 +72,11 @@ export function createAppStore(adapter: StorageAdapter, key: string = STORAGE_KE
       try {
         const parsed: unknown = JSON.parse(result.value);
         if (isEnvelope(parsed)) return parsed;
-      } catch {
-        // falls through to the corrupt branch
-      }
+      } catch {}
       status = { kind: 'corrupt', rawCopy: result.value };
       return null;
     },
     setItem: (name, value) => {
-      // Never overwrite data that could not be read.
       if (status.kind === 'corrupt') return;
       const result = adapter.setItem(name, JSON.stringify(value));
       if (result.ok) {

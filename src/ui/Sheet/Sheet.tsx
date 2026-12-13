@@ -8,19 +8,14 @@ const SWIPE_CLOSE_PX = 60;
 
 type Props = {
   title: string;
-  /** Small upper-case line above the title ("РАНОК · КРОК 3", "КОМПОНЕНТ"). */
   eyebrow?: string;
-  /** "display" is the big upper-case title of a step or a component; "accent" for a question. */
   titleStyle?: 'display' | 'accent';
   onClose: () => void;
   closeLabel: string;
   children: ReactNode;
-  /** Buttons pinned under the content. */
   footer?: ReactNode;
 };
 
-// A bottom sheet (Figma "Шторка"): it slides up over a dimmed screen, has a handle, a close
-// button and radius 28 at the top. Focus stays inside; Escape and the dim layer close it.
 export function Sheet({
   title,
   eyebrow,
@@ -33,7 +28,6 @@ export function Sheet({
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
   useFocusTrap(ref, onClose);
-  // A swipe down that starts on the handle or the title closes the sheet.
   const dragStart = useRef<number | null>(null);
   const swipe = {
     onPointerDown: (event: PointerEvent) => {

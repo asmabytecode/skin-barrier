@@ -11,7 +11,6 @@ function toStorageError(error: unknown): StorageError {
   return { code: 'unknown' };
 }
 
-// Reading window.localStorage itself can throw (blocked cookies, some private modes).
 function getBrowserStorage(): Storage | null {
   try {
     return globalThis.localStorage;
@@ -20,7 +19,6 @@ function getBrowserStorage(): Storage | null {
   }
 }
 
-// Pass `null` to get an adapter that reports "unavailable" (omit the argument for the real one).
 export function createLocalStorageAdapter(
   storage: Storage | null = getBrowserStorage(),
 ): StorageAdapter {

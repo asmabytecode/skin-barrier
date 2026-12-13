@@ -18,7 +18,6 @@ function renderAt(path: string, completed = true) {
   return { router, store };
 }
 
-// The wording belongs to the content, so it is read from there.
 const firstQuestion = createRealContent().bundle.questionnaire[0]?.text ?? '';
 
 describe('app routes', () => {
@@ -26,18 +25,18 @@ describe('app routes', () => {
     ['/', 'diary.noProfile'],
     ['/care', 'careStart.title'],
     ['/care/analysis', 'analysis.title'],
-    ['/scan', 'scan.heroTitle'], // lazy chunk
+    ['/scan', 'scan.heroTitle'],
     ['/scan/paste', 'scan.pasteHeading'],
-    ['/scan/photo', 'scan.recognitionTitle'], // lazy chunk: the photo is off in tests
-    ['/care/products', 'products.title'], // lazy chunk
-    ['/care/products/new', 'products.addTitle'], // lazy chunk
-    ['/scan/history', 'scan.historyHeading'], // lazy chunk
-    ['/profile/settings', 'settings.title'], // lazy chunk
-    ['/profile/settings/consents', 'settings.consentsTitle'], // lazy chunk
-    ['/profile/settings/data', 'settings.dataTitle'], // lazy chunk
-    ['/profile/about', 'about.title'], // lazy chunk
-    ['/profile/privacy', 'privacy.title'], // lazy chunk
-    ['/profile/disclaimer', 'disclaimerPage.title'], // lazy chunk
+    ['/scan/photo', 'scan.recognitionTitle'],
+    ['/care/products', 'products.title'],
+    ['/care/products/new', 'products.addTitle'],
+    ['/scan/history', 'scan.historyHeading'],
+    ['/profile/settings', 'settings.title'],
+    ['/profile/settings/consents', 'settings.consentsTitle'],
+    ['/profile/settings/data', 'settings.dataTitle'],
+    ['/profile/about', 'about.title'],
+    ['/profile/privacy', 'privacy.title'],
+    ['/profile/disclaimer', 'disclaimerPage.title'],
     ['/profile', 'profile.myHeading'],
   ];
 

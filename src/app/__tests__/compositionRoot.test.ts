@@ -28,11 +28,9 @@ describe('createServices', () => {
 
   it('has the photo services, and the photo switch follows the env', () => {
     const on = createServices(envFor('development'), createTestContent());
-    // the MVP reads the label on the phone
     expect(on.labelReader.onDevice).toBe(true);
     expect(typeof on.photos.put).toBe('function');
     expect(typeof on.imageDeps.decode).toBe('function');
-    // paused by default while the reading is being worked on
     expect(on.features.photoScan).toBe(false);
 
     const parsed = parseEnv({ VITE_APP_ENV: 'development', VITE_FEATURE_PHOTO_SCAN: 'true' });

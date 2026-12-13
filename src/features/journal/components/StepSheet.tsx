@@ -16,15 +16,12 @@ type Props = {
   analysis: ProfileAnalysis;
   bundle: ContentBundle;
   products: readonly Product[];
-  /** Ids of products whose check found personal warnings. */
   risky: readonly string[];
   onProduct: (productId: string | null) => void;
   onFrequency: (frequency: RoutineStep['frequency']) => void;
   onClose: () => void;
 };
 
-// Figma 13 «Крок рутини · шторка»: what the step is for (from the content), the product of the
-// step or the way to the scanner, and how often. A tap on a row of «Сьогодні» opens it.
 export function StepSheet({
   step,
   slot,
@@ -42,7 +39,6 @@ export function StepSheet({
     purposeText(explainStep(step, slot, analysis, bundle).purposeId, bundle) ??
     categoryPurpose(step.category, bundle);
   const product = productOf(step, products);
-  // the person's own products of this kind (and the ones with no kind chosen)
   const choices = products.filter(
     (entry) => entry.category === step.category || entry.category === 'other',
   );

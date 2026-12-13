@@ -1,6 +1,3 @@
-// Wavy vertical stripes of the splash background. The tile repeats without seams both ways:
-// every curve is a whole sine period high, and each stripe is also drawn one tile to the left
-// and to the right, so nothing is cut at the sides.
 export const WAVE_TILE = { width: 180, height: 640 } as const;
 
 const STEP = 8;

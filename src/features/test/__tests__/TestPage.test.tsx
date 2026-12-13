@@ -15,7 +15,6 @@ import {
 } from '@/test/helpers/fakes';
 import { TestPage } from '../pages/TestPage';
 
-// The real result screen lives in features/profile; here a stub marks where the test ends.
 function ResultStub() {
   return <h1>result</h1>;
 }
@@ -47,7 +46,6 @@ function setup({
   return { store, router, adapter };
 }
 
-// Starts the test from a given question with given answers (as if the user had got there).
 function prefill(
   store: ReturnType<typeof createTestStore>,
   currentQuestionId: string,
@@ -75,7 +73,6 @@ const Q_WASH = 'Як почувається шкіра через пів год�
 const Q_GOALS = 'Чого ти хочеш від догляду?';
 const Q_SAFETY = 'Чи стосується тебе щось із цього?';
 
-// The answers of every required question before the one that is being tested.
 const BEHAVIOUR: TestAnswers = {
   q_after_wash: 'comfortable',
   q_pores: 'barely_visible',
@@ -156,8 +153,8 @@ describe('moving between questions', () => {
     expect(heading(Q_WASH)).toBeInTheDocument();
     choose('radio', 'Комфортно, нічого не відчуваю');
 
-    cleanup(); // the page is closed
-    setup({ adapter }); // and opened again over the same saved data
+    cleanup();
+    setup({ adapter });
     expect(heading(Q_WASH)).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Комфортно, нічого не відчуваю' })).toBeChecked();
     back();
@@ -202,7 +199,7 @@ describe('exclusive options and free text', () => {
     expect(store.getState().testDraft.answers).not.toHaveProperty('q3_goals:other:text');
 
     fireEvent.change(field, { target: { value: 'Ще раз' } });
-    choose('checkbox', 'Інше (вкажи своє)'); // deselected
+    choose('checkbox', 'Інше (вкажи своє)');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(store.getState().testDraft.answers).not.toHaveProperty('q3_goals:other:text');
   });
@@ -332,7 +329,6 @@ describe('the whole test', () => {
     expect(
       screen.getByRole('checkbox', { name: 'Вагітність або плануєш вагітність' }),
     ).toBeInTheDocument();
-    // it is the last question: skipping finishes, and the first missing required one comes back
     fireEvent.click(screen.getByRole('button', { name: t('test.skip') }));
     expect(heading(Q_WASH)).toBeInTheDocument();
   });
@@ -400,7 +396,6 @@ describe('edge cases of the content', () => {
 
   it('finishing with a required answer missing returns to that question', () => {
     const { store } = setup();
-    // 11 questions are required, but only the last visible one is open and "finished" is pressed
     prefill(store, 'q9_safety_flags', { q10_age_band: '18_24' });
     fireEvent.click(screen.getByRole('button', { name: t('test.finish') }));
     expect(heading(Q_WASH)).toBeInTheDocument();

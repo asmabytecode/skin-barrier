@@ -40,8 +40,6 @@ const WHY_TONE: Record<ScanResult['status'], Tone> = {
   insufficient_info: 'lavender',
 };
 
-// Back from a result: a fresh check goes to the scanner (the paste/review steps are done), an
-// old one opened from the history or a product returns to where the person came from.
 function useResultBack(): () => void {
   const navigate = useNavigate();
   const location = useLocation();
@@ -65,8 +63,6 @@ export function ScanResultPage() {
   return <ResultView scan={scan} />;
 }
 
-// The result of one check: the status in words and with an icon, what was found and why,
-// what is missing, and what to do next. The screen only shows what the logic returned.
 function ResultView({ scan }: { scan: ScanResult }) {
   const { content } = useServices();
   const bundle = content.bundle;
@@ -91,7 +87,6 @@ function ResultView({ scan }: { scan: ScanResult }) {
     if (result) navigate(`/scan/result/${result.id}`);
   };
 
-  // The whole recognised composition, in label order, each component once.
   const keyComponents = [
     ...new Map(
       scan.matched
@@ -99,7 +94,6 @@ function ResultView({ scan }: { scan: ScanResult }) {
         .map((item) => [item.ingredientId as string, item] as const),
     ).values(),
   ];
-  // Components named in the personal warnings are marked in the list.
   const personalIds = new Set(
     of('personal_restriction', 'doctor_note', 'ingredient_caution', 'preference_mismatch').flatMap(
       (warning) => warning.ingredientIds,
@@ -114,7 +108,6 @@ function ResultView({ scan }: { scan: ScanResult }) {
     ...of('duplicate_active'),
     ...of('preference_mismatch'),
   ];
-  // An exact name or a known synonym needs no mark; only a guessed one is called out.
   const matchOf = (id: string) => {
     const item = product.ingredients.find((entry) => entry.ingredientId === id);
     return item?.matchType === 'fuzzy'
@@ -132,7 +125,6 @@ function ResultView({ scan }: { scan: ScanResult }) {
       <div className={styles.stamp}>
         <StatusStamp status={scan.status} label={t(`scan.stamp.${scan.status}`)} />
       </div>
-      {/* The "why" card explains the status itself, so the sentence is only for results without it. */}
       {observations.length === 0 ? (
         <p className={styles.text}>{t(`scan.status.${scan.status}.text`)}</p>
       ) : null}
@@ -270,7 +262,6 @@ function ResultView({ scan }: { scan: ScanResult }) {
           ) : null}
           <ul className={styles.bullets} aria-label={t('scan.missingTitle')}>
             {scan.insufficientInfo
-              // The lists above already say what is unrecognised or only a possible match.
               .filter(
                 (entry) => entry.key !== 'unrecognized_items' && entry.key !== 'possible_matches',
               )
@@ -341,7 +332,6 @@ function limitText(key: string | null): string {
   }
 }
 
-/** Puts the product into the collection (if it is not there yet). */
 function useSaveProduct() {
   const store = useAppStoreApi();
   return (product: Product, patch: Partial<Product> = {}) => {
@@ -354,8 +344,6 @@ function useSaveProduct() {
   };
 }
 
-// One button, two states: filled while the product is not in "my products", outlined once it is
-// (then it opens the product card).
 function SaveButton({ product }: { product: Product }) {
   const save = useSaveProduct();
   const navigate = useNavigate();
@@ -371,15 +359,12 @@ function SaveButton({ product }: { product: Product }) {
   );
 }
 
-// Figma 21 «Додати в рутину»: morning or evening and how often. The logic decides which step
-// the product fills; nothing else in the routine changes.
 function RoutineSheet({
   product,
   risky,
   onClose,
 }: {
   product: Product;
-  /** The check found personal warnings: ask once more before adding. */
   risky: boolean;
   onClose: () => void;
 }) {
@@ -387,7 +372,6 @@ function RoutineSheet({
   const store = useAppStoreApi();
   const save = useSaveProduct();
   const navigate = useNavigate();
-  // Opened from a routine step: its time of day is preselected and "Done" returns to the diary.
   const [target] = useState(getScanTarget);
   const [slot, setSlot] = useState<Slot>(target?.slot ?? 'am');
   const [frequency, setFrequency] = useState<Frequency>('daily');

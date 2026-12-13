@@ -3,8 +3,6 @@ import { GROUP_COLUMNS, INGREDIENT_COLUMNS, RULE_COLUMNS } from '../columns';
 import { parseCsv, toCsv } from '../csv';
 import { importSheets, splitList, type Dictionaries } from '../importSheets';
 
-// Invented rows: they test the import, they are not content.
-
 const dict: Dictionaries = {
   conditions: [
     { id: 'sensitive', labels: ['Чутлива'] },

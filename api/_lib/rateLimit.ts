@@ -1,15 +1,8 @@
-// Limits per client and per day. This version keeps the counters in the memory of the running
-// function, so it is "best effort": every cold start or second instance begins from zero, which
-// means it only stops simple abuse. For a reliable limit the same interface can be backed by
-// Upstash Redis or Vercel KV (the variables are already in .env.example): implement
-// RateLimiter over INCR/EXPIRE and pass it to the handler. Nothing else changes.
-
 export type Limits = { readonly perHour: number; readonly daily: number };
 export type LimitDecision =
   { readonly ok: true } | { readonly ok: false; readonly retryAfterSeconds: number };
 
 export interface RateLimiter {
-  /** `key` is already a hash: a real address never reaches the limiter. */
   check(key: string, limits: Limits): Promise<LimitDecision>;
 }
 
@@ -18,7 +11,6 @@ const DAY_MS = 86_400_000;
 
 type Options = {
   now: () => number;
-  /** How many different clients are remembered; the oldest are forgotten first. */
   maxKeys?: number;
 };
 
@@ -53,7 +45,7 @@ export function createMemoryRateLimiter({ now, maxKeys = 5_000 }: Options): Rate
       }
 
       recent.push(moment);
-      hits.delete(key); // re-insert: the most recently used client goes to the end
+      hits.delete(key);
       hits.set(key, recent);
       dailyCount += 1;
       while (hits.size > maxKeys) {

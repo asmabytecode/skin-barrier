@@ -22,8 +22,6 @@ type ImportState =
   | { kind: 'preview'; file: ExportFile; replaceConsents: boolean }
   | { kind: 'done' };
 
-// Restoring from a file, in three steps: the file is checked (size, type, JSON, schema), the user
-// sees what is in it, and only then the data on this device is replaced. A bad file changes nothing.
 export function ImportSection() {
   const store = useAppStoreApi();
   const { photos } = useServices();
@@ -64,7 +62,6 @@ export function ImportSection() {
     const current = pickPersisted(store.getState());
     const next = applyImport(current, state.file, { replaceConsents: state.replaceConsents });
     actions.replaceAll(next);
-    // photos are not in the file: those of products that are no longer there would hang around forever
     void photos.retainOnly(photoIdsAfterImport(next));
     setState({ kind: 'done' });
   };

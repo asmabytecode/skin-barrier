@@ -1,11 +1,6 @@
 import { z } from 'zod';
 import type { StorageAdapter } from '../ports';
 
-// The local account: one per device, no server. It keeps others from signing in under this name; it
-// does NOT lock or encrypt the data of the app. The password is kept only as a salted PBKDF2 hash,
-// apart from the app's data, so that it never goes into the exported copy.
-// Needs crypto.subtle (https or localhost): without it the functions reject.
-
 export const ACCOUNT_KEY = 'skinbarrier:account';
 const ITERATIONS = 150_000;
 
@@ -45,7 +40,6 @@ export function loadAccount(storage: StorageAdapter): Account | null {
   }
 }
 
-/** Creates or replaces the account. null: the device did not let it be saved. */
 export async function saveAccount(
   storage: StorageAdapter,
   { name, email, password }: AccountInput,

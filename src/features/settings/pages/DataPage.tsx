@@ -10,17 +10,12 @@ import { ImportSection } from '../components/ImportSection';
 import { StoredList } from '../components/StoredList';
 import styles from '../styles/settings.module.css';
 
-// "My data": what is stored, a copy to a file, restoring from a file, deleting.
 export function DataPage() {
   const goBack = useBack('/profile/settings');
-  // The whole state is read on purpose: the counts must follow every change. The saved part is
-  // picked outside of the selector, so no new object is made on every read.
   const state = useAppStore((current) => current);
   const data = pickPersisted(state);
   const { photos } = useServices();
 
-  // How many photos are on this device. It is read again when the products or checks change
-  // (a deletion or an import changes them); null while unknown or when the store cannot be read.
   const [photoCount, setPhotoCount] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;

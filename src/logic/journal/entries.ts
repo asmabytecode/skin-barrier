@@ -2,7 +2,6 @@ import type { Feeling, Intensity, JournalCyclePeriod, JournalEntry } from '@/typ
 import { SYMPTOM_KEYS, type SymptomKey } from './symptoms';
 import type { JournalFieldVisibility } from './visibility';
 
-/** What the form collects. Every field is optional: one filled field is enough. */
 export type EntryDraft = {
   date: string;
   feeling?: Feeling;
@@ -11,11 +10,9 @@ export type EntryDraft = {
   shavingIrritation?: Intensity;
   cyclePeriod?: JournalCyclePeriod;
   note: string;
-  /** What the user changed in the routine that day (a marker on the chart). */
   routineChangeNote?: string;
 };
 
-/** Is there anything to save? The date alone is not a record. */
 export function entryHasContent(draft: EntryDraft): boolean {
   return (
     draft.feeling !== undefined ||
@@ -28,10 +25,6 @@ export function entryHasContent(draft: EntryDraft): boolean {
   );
 }
 
-/**
- * The entry that is saved. Fields that are not shown for this person are left out, even if the
- * draft has them (a switched-off field never writes into the journal).
- */
 export function buildEntry(
   draft: EntryDraft,
   id: string,
@@ -60,7 +53,6 @@ export function buildEntry(
   return entry;
 }
 
-/** Newest day first; entries of the same day: the one added later first. Does not change the input. */
 export function sortEntries(entries: readonly JournalEntry[]): JournalEntry[] {
   return entries
     .map((entry, index) => ({ entry, index }))
@@ -70,7 +62,6 @@ export function sortEntries(entries: readonly JournalEntry[]): JournalEntry[] {
     .map(({ entry }) => entry);
 }
 
-/** The same entries without the cycle period (used when the cycle data is deleted). */
 export function withoutCyclePeriod(entries: readonly JournalEntry[]): JournalEntry[] {
   return entries.map((entry) => {
     if (entry.cyclePeriod === undefined) return entry;
