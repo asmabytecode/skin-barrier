@@ -9,30 +9,28 @@ afterEach(cleanup);
 
 async function pasteAndReview(text: string) {
   fireEvent.change(await screen.findByLabelText(t('scan.pasteLabel')), { target: { value: text } });
-  fireEvent.click(screen.getByRole('button', { name: t('scan.parse') }));
-  return screen.findByRole('heading', { name: t('scan.reviewTitle') });
+  fireEvent.click(screen.getByRole('button', { name: t('scan.check') }));
+  return screen.findByRole('heading', { name: t('scan.reviewHeading') });
 }
 
 describe('the scanner: paste, review, check', () => {
-  it('the entrance offers pasting, announces the photo as unavailable and links to the history', async () => {
-    renderApp('/scan', { persona: PERSONAS.T2 });
-    expect(await screen.findByRole('link', { name: t('scan.pasteLink') })).toBeInTheDocument();
-    const photo = screen.getByRole('button', { name: new RegExp(t('scan.photoSoon')) });
-    expect(photo).toBeDisabled();
-    expect(screen.getByRole('link', { name: t('scan.history') })).toHaveAttribute(
-      'href',
-      '/scan/history',
-    );
+  it('the entrance offers pasting, says the photo is in development and opens the history', async () => {
+    const { router } = renderApp('/scan', { persona: PERSONAS.T2 });
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(t('scan.pasteCard')) }));
+    expect(router.state.location.pathname).toBe('/scan/paste');
+    router.navigate('/scan');
+    expect(await screen.findByText(new RegExp(t('scan.photoSoon')))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: new RegExp(t('scan.photoLink')) })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t('scan.history') }));
+    expect(router.state.location.pathname).toBe('/scan/history');
   });
 
   it('F2 under T2: personal warnings, the reasons in order, the limits and the disclaimer', async () => {
     const { store, router } = renderApp('/scan/paste', { persona: PERSONAS.T2 });
     await pasteAndReview(compositions.F2);
-    fireEvent.click(screen.getByRole('button', { name: t('scan.check') }));
+    fireEvent.click(screen.getByRole('button', { name: t('scan.reviewDone') }));
 
-    expect(
-      await screen.findByRole('group', { name: t('scan.status.personal_warnings.title') }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(t('scan.stamp.personal_warnings'))).toBeInTheDocument();
     expect(router.state.location.pathname).toMatch(/^\/scan\/result\/scan-/);
 
     const personal = screen.getByRole('region', { name: t('scan.personalTitle') });
@@ -61,39 +59,33 @@ describe('the scanner: paste, review, check', () => {
       screen.getByRole('button', { name: t('composition.confirmNamed', { name: 'Ніацинамід' }) }),
     );
     expect(screen.queryByText(possible)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: t('scan.check') }));
-    expect(
-      await screen.findByRole('group', { name: t('scan.status.may_fit.title') }),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('scan.reviewDone') }));
+    expect(await screen.findByText(t('scan.stamp.may_fit'))).toBeInTheDocument();
   });
 
   it('F4 checked without confirming: "may fit", and the match is shown as possible', async () => {
     renderApp('/scan/paste', { persona: PERSONAS.T1 });
     await pasteAndReview(compositions.F4);
-    fireEvent.click(screen.getByRole('button', { name: t('scan.check') }));
-    expect(
-      await screen.findByRole('group', { name: t('scan.status.may_fit.title') }),
-    ).toBeInTheDocument();
-    const section = screen.getByRole('region', { name: t('scan.possibleTitle') });
+    fireEvent.click(screen.getByRole('button', { name: t('scan.reviewDone') }));
+    expect(await screen.findByText(t('scan.stamp.may_fit'))).toBeInTheDocument();
+    const section = screen.getByRole('list', { name: t('scan.possibleTitle') });
     expect(within(section).getByText(/Niacinamlde/)).toBeInTheDocument();
     // the key components do not include the possible match
-    const key = screen.getByRole('region', { name: t('scan.keyTitle') });
-    expect(within(key).queryByText('Ніацинамід')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ніацинамід/ })).not.toBeInTheDocument();
   });
 
   it('a component of the composition opens a sheet in plain words', async () => {
     renderApp('/scan/paste', { persona: PERSONAS.T1 });
     await pasteAndReview('Aqua, Glycerin, Panthenol, Allantoin, Squalane');
-    fireEvent.click(screen.getByRole('button', { name: t('scan.check') }));
-    const key = await screen.findByRole('region', { name: t('scan.keyTitle') });
-    fireEvent.click(within(key).getByRole('button', { name: 'Гліцерин' }));
+    fireEvent.click(screen.getByRole('button', { name: t('scan.reviewDone') }));
+    fireEvent.click(await screen.findByRole('button', { name: /Гліцерин/ }));
     const sheet = within(screen.getByRole('dialog'));
-    expect(sheet.getByRole('heading', { name: 'Гліцерин' })).toBeInTheDocument();
+    expect(sheet.getByRole('heading', { name: /glycerin|Гліцерин/i })).toBeInTheDocument();
     // either the plain texts (labelled) or, without them, "being prepared": never empty
     expect(
       sheet.queryByText(t('scan.plainWhat')) ?? sheet.queryByText(t('scan.plainPending')),
     ).toBeInTheDocument();
-    fireEvent.click(sheet.getByRole('button', { name: t('scan.plainClose') }));
+    fireEvent.click(sheet.getAllByRole('button', { name: t('scan.plainClose') })[0] as HTMLElement);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -118,18 +110,16 @@ describe('the scanner: paste, review, check', () => {
   it('F3 under T2: not enough information, and the full composition can be opened', async () => {
     renderApp('/scan/paste', { persona: PERSONAS.T2 });
     await pasteAndReview(compositions.F3);
-    fireEvent.click(screen.getByRole('button', { name: t('scan.check') }));
-    expect(
-      await screen.findByRole('group', { name: t('scan.status.insufficient_info.title') }),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: t('scan.reviewDone') }));
+    expect(await screen.findByText(t('scan.stamp.insufficient_info'))).toBeInTheDocument();
     expect(screen.getByText(t('scan.limit.low_coverage'))).toBeInTheDocument();
-    expect(screen.getByText(t('scan.fullTitle'))).toBeInTheDocument();
+    expect(screen.getByText(/Повний склад/)).toBeInTheDocument();
   });
 
   it('without a saved profile the check is not offered', async () => {
     renderApp('/scan/paste', { persona: null });
     await pasteAndReview(compositions.F1);
-    expect(screen.getByRole('button', { name: t('scan.check') })).toBeDisabled();
+    expect(screen.getByRole('button', { name: t('scan.reviewDone') })).toBeDisabled();
   });
 
   it('the review without a text asks to start from pasting', async () => {
@@ -144,9 +134,7 @@ describe('checking a saved product', () => {
       persona: PERSONAS.T2,
       products: [productOf('p1', 'Acid toner', compositions.F2)],
     });
-    expect(
-      await screen.findByRole('group', { name: t('scan.status.personal_warnings.title') }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(t('scan.stamp.personal_warnings'))).toBeInTheDocument();
     expect(store.getState().scans).toHaveLength(1);
     expect(router.state.location.pathname).toMatch(/^\/scan\/result\//);
   });
@@ -168,9 +156,7 @@ describe('the history of checks', () => {
       persona: PERSONAS.T1,
       products: [productOf('p1', 'Cream', compositions.F1)],
     });
-    expect(
-      await screen.findByRole('group', { name: t('scan.status.may_fit.title') }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(t('scan.stamp.may_fit'))).toBeInTheDocument();
     expect(screen.queryByText(t('scan.oldBannerTitle'))).not.toBeInTheDocument();
     const [first1] = first.store.getState().scans;
     // the second render restarts the fake id counter, so the old result gets an id of its own
@@ -186,8 +172,9 @@ describe('the history of checks', () => {
     });
     expect(await screen.findByText(t('scan.oldBannerTitle'))).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: t('scan.recheck') }));
-    await waitFor(() => expect(second.store.getState().scans).toHaveLength(2));
-    expect(second.store.getState().scans[1]?.profileRevision).toBe(2);
+    // the same product checked again updates its record: no doubles in the history
+    await waitFor(() => expect(second.store.getState().scans[0]?.profileRevision).toBe(2));
+    expect(second.store.getState().scans).toHaveLength(1);
     await waitFor(() =>
       expect(screen.queryByText(t('scan.oldBannerTitle'))).not.toBeInTheDocument(),
     );
@@ -198,7 +185,7 @@ describe('the history of checks', () => {
       persona: PERSONAS.T1,
       products: [productOf('p1', 'Cream', compositions.F1)],
     });
-    await screen.findByRole('group', { name: t('scan.status.may_fit.title') });
+    await screen.findByText(t('scan.stamp.may_fit'));
     const [scan] = seed.store.getState().scans;
     cleanup();
 
@@ -207,14 +194,14 @@ describe('the history of checks', () => {
       profilePatch: { revision: 3 },
       scans: scan ? [scan] : [],
     });
-    expect(await screen.findByText(t('scan.oldBannerTitle'))).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: t('scan.historyOpen') }));
+    fireEvent.click(await screen.findByRole('button', { name: /Cream/ }));
     expect(await screen.findByRole('heading', { name: 'Cream' })).toBeInTheDocument();
+    expect(screen.getByText(t('scan.oldBannerTitle'))).toBeInTheDocument();
   });
 
   it('an empty history says so', async () => {
     renderApp('/scan/history', { persona: PERSONAS.T1 });
-    expect(await screen.findByText(t('scan.historyEmpty'))).toBeInTheDocument();
+    expect(await screen.findByText(t('scan.historyEmptyTitle'))).toBeInTheDocument();
   });
 
   it('an unknown result id says so', async () => {
@@ -227,8 +214,8 @@ describe('what the screens never say', () => {
   it('no result text calls a product safe or forbidden', async () => {
     renderApp('/scan/paste', { persona: PERSONAS.T2 });
     await pasteAndReview(compositions.F2);
-    fireEvent.click(screen.getByRole('button', { name: t('scan.check') }));
-    await screen.findByRole('group', { name: t('scan.status.personal_warnings.title') });
+    fireEvent.click(screen.getByRole('button', { name: t('scan.reviewDone') }));
+    await screen.findByText(t('scan.stamp.personal_warnings'));
     expect(document.body.textContent).not.toMatch(/безпечн|заборон|небезпечн/i);
   });
 });

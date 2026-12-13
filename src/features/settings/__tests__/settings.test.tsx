@@ -62,27 +62,20 @@ function exportText(): string {
 }
 
 describe('the settings start', () => {
-  it('has the title, two links and a way back', async () => {
+  it('has the title, the data rows and a way back', async () => {
     open('/profile/settings');
     expect(await screen.findByRole('heading', { name: t('settings.title') })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: t('settings.consentsLink') })).toHaveAttribute(
-      'href',
-      '/profile/settings/consents',
-    );
-    expect(screen.getByRole('link', { name: t('settings.dataLink') })).toHaveAttribute(
-      'href',
-      '/profile/settings/data',
-    );
-    expect(screen.getByRole('link', { name: t('settings.toProfile') })).toHaveAttribute(
-      'href',
-      '/profile',
-    );
+    expect(screen.getByRole('button', { name: new RegExp(t('settings.exportRow')) })).toBeVisible();
+    expect(
+      screen.getByRole('switch', { name: new RegExp(t('settings.photoConsent')) }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: t('settings.toProfile') })).toBeVisible();
   });
 
   it('the two journal switches are off by default and are saved when changed', async () => {
     const { store } = open('/profile/settings');
-    const cycle = await screen.findByRole('checkbox', { name: t('settings.cycleToggle') });
-    const shaving = screen.getByRole('checkbox', { name: t('settings.shavingToggle') });
+    const cycle = await screen.findByRole('switch', { name: new RegExp(t('settings.cycleField')) });
+    const shaving = screen.getByRole('switch', { name: new RegExp(t('settings.shavingField')) });
     expect(cycle).not.toBeChecked();
     expect(shaving).not.toBeChecked();
 
@@ -226,7 +219,7 @@ describe('import: a good file', () => {
     expect(screen.queryByText(t('settings.importPreviewTitle'))).not.toBeInTheDocument();
   });
 
-  it('a <script> in a note of the file is shown as text in the journal', async () => {
+  it('a <script> in a note of the file is shown as text on the day page', async () => {
     open('/profile/settings/data', {
       journal: [journalEntry('a', ago(1), '<script>alert(1)</script>')],
     });
@@ -238,8 +231,8 @@ describe('import: a good file', () => {
     await screen.findByRole('button', { name: t('settings.exportButton') });
     choose(jsonFile(text));
     fireEvent.click(await screen.findByRole('button', { name: t('settings.importConfirm') }));
-    await router.navigate('/journal');
-    expect(await screen.findByText('<script>alert(1)</script>')).toBeInTheDocument();
+    await router.navigate(`/day/${ago(1)}`);
+    expect(await screen.findByText(/<script>alert\(1\)<\/script>/)).toBeInTheDocument();
     expect(document.querySelector('script')).toBeNull();
     expect(store.getState().journal[0]?.note).toBe('<script>alert(1)</script>');
   });
@@ -491,7 +484,7 @@ describe('deleting', () => {
     const { store } = open('/profile/settings/data', full());
     await screen.findByRole('heading', { name: t('settings.deletePartTitle') });
     press(t('settings.deleteAllButton'));
-    const dialog = screen.getByRole('dialog', { name: t('settings.deleteAllTitle') });
+    const dialog = screen.getByRole('dialog', { name: t('settings.deleteAllQuestion') });
     expect(within(dialog).getByText(t('settings.deleteAllText'))).toBeInTheDocument();
     press(t('settings.deleteAllConfirm'));
 
